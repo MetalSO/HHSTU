@@ -27,7 +27,7 @@ for(const dir of readdirSync('.',{withFileTypes:true})){
 }
 posts.sort((a,b)=>b.date.localeCompare(a.date))
 const categories = [...new Set(posts.map(p=>p.category))]
-const repo='https://github.com/MetalSO/HHSTU'
+const repo='https://github.com/MetalSO/HHSTU-INF'
 function page(content,post){
   const base=post?'../':''
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
