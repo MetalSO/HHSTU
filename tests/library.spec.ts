@@ -210,3 +210,24 @@ test('about links and page headers', async ({ page }) => {
   await expect(page.getByRole('link', { name: /关于作者/ })).toHaveAttribute('href', 'https://metalso.github.io/about/')
   await expect(page.getByRole('link', { name: /作者 GitHub/ })).toHaveAttribute('href', 'https://github.com/MetalSO')
 })
+
+test('homepage navigation fits and theme follows users across pages', async ({ page }) => {
+  await page.goto('./')
+  for (const width of [320, 375, 401, 601, 768, 801, 981, 1101, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const tabs = page.locator('.tabs')
+    const box = (await tabs.boundingBox())!
+    const search = (await page.locator('#search').boundingBox())!
+    expect(search.x + search.width).toBeLessThanOrEqual(box.x)
+    expect(box.x + box.width).toBeLessThanOrEqual((await page.locator('#theme').boundingBox())!.x)
+    expect(await tabs.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  await expect(page.locator('.home a')).toHaveCount(0)
+  await page.mouse.move(240, 180)
+  await expect(page.locator('.halo')).toHaveClass(/lit/)
+  await page.locator('#theme').click()
+  await page.locator('.tabs').getByText('资源中心').click()
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+})

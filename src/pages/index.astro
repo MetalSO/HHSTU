@@ -1,24 +1,24 @@
 ---
 import Layout from '../components/Layout.astro'
-import PageHero from '../components/PageHero.astro'
+import Landscape from '../components/Landscape.astro'
 import { base, categories } from '../lib/catalog'
 
 const services = [
   [
     '校园地图',
-    '查找校门、教学楼、宿舍和体育场馆，放大地图看细节，也可以下载原图。',
+    '查找校门、教学楼、宿舍和体育场馆，支持放大和下载原图。',
     'campus/',
     'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',
   ],
   [
     '新生报到路线',
-    '按学部找到报到处，提前看好开车进出校园的路线。',
+    '按学部查找报到处，规划车辆进出校园的路线。',
     'campus/#arrival',
     'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   ],
   [
     '快递与食堂',
-    '按快递公司查取件点，在同一张地图上找附近的食堂。',
+    '按快递公司查取件点，顺路找找附近的食堂。',
     'campus/#services',
     'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
   ],
@@ -52,95 +52,224 @@ const services = [
       location.replace(base + 'resources/' + location.hash)
     }
   </script>
-  <PageHero path="home" label="主页" title="黄科大" accent="校园指南">
-    为黄河科技学院师生整理校园生活信息和学习资料。从新生报到到期末复习，在这里找到需要的地图、解答和课件。
-  </PageHero>
-  <div class="wrap">
-    <section aria-label="站点服务">
+  <div class="hero home">
+    <div class="wrap">
+      <Landscape />
+      <div class="tag">
+        <span class="sr">主页</span>HHSTU CAMPUS GUIDE
+      </div>
+      <h1>
+        黄科大<span>校园指南</span>
+      </h1>
+      <p>
+        为黄河科技学院师生整理的校园生活指南与学习资料。
+        <br />
+        从新生报到到期末复习，常用信息都在这里。
+      </p>
+    </div>
+  </div>
+  <section class="wrap shortcuts" aria-labelledby="quick">
+    <h2 id="quick">快捷入口</h2>
+    <div class="services">
       {services.map(([title, description, path, icon]) => (
         <a href={base + path}>
           <svg
             aria-hidden="true"
-            width="26"
-            height="26"
+            width="48"
+            height="48"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.7"
+            stroke-width="1.8"
             stroke-linejoin="round"
             stroke-linecap="round"
           >
             <path d={icon} />
           </svg>
-          <h2>{title}</h2>
+          <h3>{title}</h3>
           <p>{description}</p>
+          <span aria-hidden="true">↗</span>
         </a>
       ))}
-    </section>
-    <p class="tip">
-      按 K 搜索文章、章节或附件名。在<a href={base + 'resources/'}>资源中心</a>
-      查看书签和最近阅读，记录仅保存在当前浏览器中。
-    </p>
-  </div>
+    </div>
+  </section>
 </Layout>
-
 <style>
-  section {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin: 28px 0 20px;
+  .home {
+    background: linear-gradient(104deg, #edf8ed 10%, #d9f3ed 56%, #bce7e7);
   }
-  section a {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    align-content: start;
-    gap: 14px;
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--paper);
+  :global(.dark) .home {
+    background: linear-gradient(105deg, #102620, #1d4949);
   }
-  section a:is(:hover, :focus-visible) {
-    border-color: var(--blue);
+  .home .wrap {
+    padding: 72px 0;
+    border: 0;
+  }
+  .home :global(.landscape) {
+    position: absolute;
+    bottom: 0;
+    left: 36%;
+    width: min(76%, 795px);
+    max-height: 96%;
+    z-index: -1;
+    mask-image: linear-gradient(90deg, transparent, #000 19%, #000 89%, transparent);
+  }
+  :global(.dark) :global(.landscape) {
+    filter: brightness(0.7);
+  }
+  .tag {
     color: var(--blue);
+    font: bold 12px Arial;
+    letter-spacing: 0.15em;
   }
-  section a::before {
-    content: '→';
-    grid-area: 1 / 3;
-    font-size: 22px;
-  }
-  svg,
-  .tip a {
+  h1 span {
     color: var(--blue);
+    margin-left: 0.12em;
+  }
+  .home h1 {
+    font-size: clamp(38px, 4.5vw, 62px);
+    margin: 19px 0 16px;
+  }
+  .shortcuts {
+    padding: 36px 0 54px;
   }
   h2 {
+    margin: 0 0 20px;
+    font-size: 23px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  h2:before {
+    content: '';
+    width: 5px;
+    height: 22px;
+    background: var(--blue);
+    border-radius: 4px;
+  }
+  .services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .services a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 16px;
+    align-content: start;
+    padding: 24px 21px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 3px 10px #193e3405;
+  }
+  .services svg {
+    grid-row: span 2;
+    padding: 11px;
+    border-radius: 14px;
+    background: #def5ea;
+    color: #108362;
+  }
+  .services a:nth-child(2) svg {
+    background: #e5efff;
+    color: #3875cd;
+  }
+  .services a:nth-child(3) svg {
+    background: #fff0db;
+    color: #c86a1b;
+  }
+  .services a:nth-child(4) svg {
+    background: #f0e9ff;
+    color: #8350c3;
+  }
+  .services a:nth-child(5) svg {
+    background: #ffebe7;
+    color: #cd5842;
+  }
+  .services a:nth-child(6) svg {
+    background: #dcf5f7;
+    color: #15828d;
+  }
+  h3 {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
   }
-  p {
-    grid-column: 1 / -1;
+  .services p {
+    grid-column: 2/-1;
     color: var(--muted);
-    line-height: 1.8;
-    font-size: 15px;
+    font-size: 14px;
+    line-height: 1.75;
   }
-  .tip {
-    margin-bottom: 48px;
+  .services span {
+    grid-area: 1/3;
+    color: var(--muted);
+    font-size: 18px;
   }
-  @media (max-width: 960px) {
-    section {
+  .services a:hover {
+    border-color: var(--blue);
+    box-shadow: 0 6px 20px #13473910;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .services a {
+      transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        border-color 0.2s;
+    }
+    .services a:hover {
+      transform: translateY(-3px);
+    }
+  }
+  @media (max-width: 1020px) {
+    .services {
       grid-template-columns: repeat(2, 1fr);
+    }
+    .home .wrap {
+      padding: 40px 0;
+    }
+    .home p {
+      font-size: 14px;
+    }
+    .home :global(.landscape) {
+      left: 41%;
+    }
+  }
+  @media (max-width: 760px) {
+    .home .wrap {
+      padding: 32px 0 calc(48vw + 16px);
+    }
+    .home :global(.landscape) {
+      width: 112%;
+      left: -6%;
+      mask-image: none;
+    }
+    .home h1 {
+      font-size: min(10vw, 46px);
+    }
+    .home p {
+      max-width: 27em;
+    }
+    .home br {
+      display: none;
+    }
+    .shortcuts {
+      padding: 24px 0;
+    }
+    .services {
+      gap: 12px;
+    }
+    .services a {
+      padding: 18px;
+      gap: 4px 12px;
+    }
+    h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
     }
   }
   @media (max-width: 640px) {
-    section {
+    .services {
       grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    section a {
-      padding: 18px;
-      gap: 10px;
     }
   }
 </style>

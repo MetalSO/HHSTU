@@ -31,7 +31,6 @@ el('.back-top').onclick = (event) => {
 function theme(dark: boolean) {
   el('#theme').setAttribute('aria-pressed', String(dark))
   document.documentElement.classList.toggle('dark', dark)
-  el('#theme').textContent = dark ? '☾' : '☼'
 }
 theme(get('theme') === 'dark')
 el('#theme').onclick = () => {
