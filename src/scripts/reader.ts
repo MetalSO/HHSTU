@@ -165,9 +165,14 @@ function font(delta: number) {
 font(0)
 el('#minus').onclick = () => font(-1)
 el('#plus').onclick = () => font(1)
-article.style.lineHeight = get('spacing')
-el('#spacing').onclick = () => {
-  article.style.lineHeight = article.style.lineHeight === '2.2' ? '1.75' : '2.2'
+const spacing = el('#spacing')
+function setSpacing(value: string) {
+  article.style.lineHeight = value === '2.2' || value === '1.75' ? value : ''
+  spacing.setAttribute('aria-pressed', String(value === '2.2'))
+}
+setSpacing(get('spacing'))
+spacing.onclick = () => {
+  setSpacing(article.style.lineHeight === '2.2' ? '1.75' : '2.2')
   save('spacing', article.style.lineHeight)
 }
 el('.tools').hidden = false

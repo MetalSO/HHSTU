@@ -46,8 +46,10 @@ body:has(.shelf) {
   font-size: 13px;
   font-weight: 600;
 }
-.controls select,
-.controls .query {
+.controls .search-field {
+  margin-top: 8px;
+}
+.controls select {
   width: 100%;
   margin-top: 8px;
   background: var(--paper);
@@ -59,12 +61,7 @@ body:has(.shelf) {
   font-size: 14px;
   font-family: inherit;
   font-weight: 400;
-}
-.controls select {
   cursor: pointer;
-}
-.controls .query:focus-within {
-  border-color: var(--accent);
 }
 .controls output {
   font: 12px monospace;
@@ -72,21 +69,13 @@ body:has(.shelf) {
   white-space: normal;
   max-width: 45%;
 }
-.categories a {
-  border: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 500;
-}
 .categories span {
   opacity: 0.75;
   margin-left: 4px;
 }
-.categories a:hover,
-.tags button:hover {
-  border-color: var(--accent);
-}
 .listing {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -107,9 +96,10 @@ body:has(.shelf) {
 .shelf .info h2,
 .shelf .info p {
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  display: block;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .shelf .info p {
   margin: 4px 0 8px;
@@ -140,7 +130,6 @@ body:has(.shelf) {
   gap: 8px;
   font-size: 14px;
 }
-.pagination button,
 .pagination span {
   display: grid;
   place-items: center;
@@ -162,12 +151,6 @@ body:has(.shelf) {
   font: 12px/1.6 monospace;
   color: var(--muted);
   letter-spacing: 0.08em;
-}
-.pagination button:disabled {
-  color: var(--muted);
-}
-.pagination button:enabled:hover {
-  border-color: var(--accent);
 }
 @media (min-width: 801px) {
   body:has(.shelf) nav {
@@ -196,13 +179,9 @@ body:has(.shelf) {
     grid-template-columns: minmax(0, 1fr) 112px;
     gap: 10px;
   }
-  .controls .query,
   .controls select {
     padding: 0 8px;
     gap: 4px;
-  }
-  .controls .query span {
-    display: none;
   }
   .shelf .info {
     padding: 12px 14px;
@@ -210,16 +189,16 @@ body:has(.shelf) {
   .shelf .info h2 {
     font-size: 16px;
   }
-  .pagination button {
-    padding: 0 10px;
+  .pagination .btn {
+    --inset: 10px;
   }
   .listing {
     padding: 24px 0;
   }
 }
 @media (max-width: 480px) {
-  .tags button {
-    padding-inline: 8px;
+  .tags .btn {
+    --inset: 8px;
   }
   .controls {
     grid-template-columns: 1fr;
@@ -282,8 +261,7 @@ body:has(.shelf) {
     .hero i::after {
       animation: draw 0.68s 0.35s ease-out backwards;
     }
-    .read-action,
-    .filters > * {
+    .read-action {
       transition:
         background 0.25s,
         transform 0.3s,

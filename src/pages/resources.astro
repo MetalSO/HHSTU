@@ -1,4 +1,6 @@
 ---
+import SearchField from '../components/SearchField.astro'
+import Button from '../components/Button.astro'
 import PageHero from '../components/PageHero.astro'
 import { render } from 'astro:content'
 import { posts, files, categories, categoryId } from '../lib/catalog'
@@ -31,28 +33,9 @@ const library = await Promise.all(
     <div class="controls" hidden>
       <div>
         <label for="resource-query">搜索文章与附件</label>
-        <div class="query" hidden>
-          <span aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-              fill="none"
-            >
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6" />
-            </svg>
-          </span>
-          <input
-            id="resource-query"
-            type="search"
-            placeholder="搜索文章、正文或附件名…"
-            aria-label="筛选资源"
-          />
+        <SearchField id="resource-query" label="筛选资源">
           <output aria-live="polite" />
-        </div>
+        </SearchField>
       </div>
       <label>
         文章排序
@@ -66,26 +49,26 @@ const library = await Promise.all(
     </div>
     <div class="filters categories" role="group" aria-label="资源分类" hidden>
       {['', ...categories].map((category) => (
-        <a
+        <Button
           id={categoryId(category)}
           data-tag={category}
           href={'#' + encodeURIComponent(categoryId(category))}
         >
           {category || '全部分类'}{' '}
           <span>{resources.filter((r) => !category || r.category === category).length}</span>
-        </a>
+        </Button>
       ))}
     </div>
     <div class="filters tags" role="group" aria-label="资源标签" hidden>
-      <button data-filter="" aria-pressed="true">
+      <Button variant="outline" size="sm" data-filter="" aria-pressed="true">
         全部标签
-      </button>
+      </Button>
       {[...new Set(posts.flatMap((p) => p.tags))]
         .filter((tag) => !categories.includes(tag))
         .map((tag) => (
-          <button data-filter={tag} aria-pressed="false">
+          <Button variant="outline" size="sm" data-filter={tag} aria-pressed="false">
             {tag}
-          </button>
+          </Button>
         ))}
     </div>
     <details class="saved" data-library={JSON.stringify(library)} hidden>
@@ -95,10 +78,15 @@ const library = await Promise.all(
     <details class="recent" hidden>
       <summary>最近阅读</summary>
       <div></div>
-      <button title="同时清除阅读位置，保留书签和阅读偏好">清除历史</button>
+      <Button variant="ghost" size="sm" id="clear-history" title="同时清除阅读位置，保留书签和阅读偏好">
+        清除历史
+      </Button>
     </details>
     <div class="listing">
       <span class="tag">全部资源</span>
+      <Button variant="ghost" size="sm" id="reset" hidden>
+        清空筛选
+      </Button>
       <span class="stats">共 {resources.length} 项</span>
     </div>
     <div class="grid">
@@ -112,7 +100,9 @@ const library = await Promise.all(
             <h2>{p.title}</h2>
             <p>{p.summary}</p>
             <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
-            <b class="read-action" aria-hidden="true">↗</b>
+            <b class="read-action" aria-hidden="true">
+              ↗
+            </b>
           </div>
         </a>
       ))}
@@ -132,20 +122,24 @@ const library = await Promise.all(
             <b>↓</b>
           </a>
           {f.type === 'PDF' && (
-            <a href={f.url} target="_blank">
+            <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener">
               预览
-            </a>
+            </Button>
           )}
         </div>
       ))}
     </section>
     <p class="empty" hidden>
-      没有匹配的资源。<button id="reset">清空筛选</button>
+      没有匹配的资源。试试更短的关键词，或清空筛选。
     </p>
     <div class="pagination" role="navigation" aria-label="资源分页" hidden>
-      <button class="prev">‹　上一页</button>
+      <Button variant="outline" class="prev">
+        ‹　上一页
+      </Button>
       <span aria-current="page"></span>
-      <button class="next">下一页　›</button>
+      <Button variant="outline" class="next">
+        下一页　›
+      </Button>
       <p aria-live="polite"></p>
     </div>
   </div>

@@ -1,0 +1,62 @@
+import { test, expect } from '@playwright/test'
+
+test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
+
+test('buttons lift on hover, settle on exit and respect reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('resources/')
+  for (const button of [page.locator('.categories .btn').first(), page.locator('#theme')]) {
+    await button.hover()
+    await expect(button).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)')
+    await expect(button).not.toHaveCSS('box-shadow', 'none')
+    await page.mouse.move(0, 0)
+    await expect(button).toHaveCSS('transform', 'none')
+    await expect(button).toHaveCSS('box-shadow', 'none')
+  }
+  await page.goto('campus/')
+  const disabled = page.getByRole('button', { name: '缩小', exact: true })
+  await expect(disabled).toBeDisabled()
+  await disabled.hover()
+  await expect(disabled).toHaveCSS('transform', 'none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('#theme').hover()
+  await expect(page.locator('#theme')).toHaveCSS('transform', 'none')
+})
+
+test('search opens and closes by keyboard and returns focus to its trigger', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  const trigger = page.getByRole('button', { name: '搜索文章' })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('searchbox')).toBeFocused()
+  await page.keyboard.press('Tab')
+  const close = dialog.getByRole('button', { name: '关闭' })
+  await expect(close).toBeFocused()
+  await expect(close).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Space')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+test('reading spacing exposes the restored toggle state', async ({ page }) => {
+  await page.goto('read/final-review/')
+  const spacing = page.getByRole('button', { name: '行距' })
+  await expect(spacing).toHaveAttribute('aria-pressed', 'false')
+  await spacing.click()
+  await page.reload()
+  await expect(spacing).toHaveAttribute('aria-pressed', 'true')
+  await spacing.click()
+  await expect(spacing).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('actions keep native semantics and accessible names across pages', async ({ page }) => {
+  for (const path of ['./', 'resources/', 'campus/', 'read/final-review/', 'contact/', 'about/']) {
+    await page.goto(path)
+    await expect(page.locator('button:not([type="button"]), a.btn:not([href])')).toHaveCount(0)
+    for (const control of await page.locator('.btn:visible').all()) {
+      await expect(control).toHaveAccessibleName(/\S/)
+    }
+  }
+})

@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { build } from 'astro'
 import { createServer } from 'node:net'
 import { createHash } from 'node:crypto'
@@ -23,6 +24,10 @@ try {
 }
 try {
   await build({})
+  await sharp('public/maps/campus.png')
+    .resize({ width: 960 })
+    .webp({ quality: 80 })
+    .toFile('dist/maps/campus-preview.webp')
   await import('./index.mjs')
 } finally {
   lock.close()

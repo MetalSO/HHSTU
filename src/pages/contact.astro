@@ -1,4 +1,5 @@
 ---
+import Button from '../components/Button.astro'
 import Layout from '../components/Layout.astro'
 import PageHero from '../components/PageHero.astro'
 ---
@@ -23,7 +24,7 @@ import PageHero from '../components/PageHero.astro'
     </section>
     <aside class="invite">
       <div><h2>反馈网站问题</h2><p>请附上页面链接、操作步骤和遇到的问题。公开提交前，记得遮住截图里的个人信息。</p></div>
-      <a href="https://github.com/MetalSO/HHSTU-INF/issues">查看 Issues ↗</a>
+      <Button variant="primary" size="lg" href="https://github.com/MetalSO/HHSTU-INF/issues">查看 Issues ↗</Button>
     </aside>
   </div>
 </Layout>

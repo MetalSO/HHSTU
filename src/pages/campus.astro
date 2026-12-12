@@ -1,24 +1,10 @@
 ---
+import Button from '../components/Button.astro'
 import PageHero from '../components/PageHero.astro'
 import Layout from '../components/Layout.astro'
 import { base } from '../lib/catalog'
 
-const maps = [
-  { id: 'campus', ext: 'png', title: '校园地图', hint: '查看校门、教学楼、宿舍和体育场馆。' },
-  { id: 'services', ext: 'jpg', title: '快递与食堂', hint: '圆圈标示快递站，方框标示食堂。取件请以快递通知为准。' },
-  {
-    id: 'arrival',
-    ext: 'jpg',
-    title: '新生路线',
-    hint: '红星标示各学部报到处，蓝色箭头标示机动车路线。请以当年迎新通知为准。',
-  },
-]
-const stations = [
-  ['顺丰', '新 19 号宿舍楼东侧'],
-  ['邮政、京东、中通、极兔', '体育训练中心南侧'],
-  ['圆通', '南一门西侧商业街'],
-  ['申通、韵达', '南四环地铁站 C 口附近'],
-]
+import { maps, stations } from '../lib/campus'
 ---
 
 <Layout title="校园导航" summary="黄河科技学院校园地图、新生报到路线、快递站点和食堂位置。">
@@ -28,7 +14,14 @@ const stations = [
   <div class="wrap guide">
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
       <defs>
-        <filter id="map-sharpen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <filter
+          id="map-sharpen"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          color-interpolation-filters="sRGB"
+        >
           <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 10 -1 0 -1 0" divisor="6" />
         </filter>
       </defs>
@@ -41,24 +34,50 @@ const stations = [
         </label>
       ))}
     </div>
+    <script is:inline>
+      // Select the linked panel before the browser lays out lazy images.
+      {
+        const choices = document.querySelectorAll('.choices input')
+        function syncMap() {
+          const selected = [...choices].find((choice) => location.hash === '#' + choice.value)
+          const active = selected ?? choices[0]
+          active.checked = true
+        }
+        syncMap()
+        addEventListener('hashchange', syncMap)
+        addEventListener('pageshow', syncMap)
+        for (const choice of choices) {
+          choice.onchange = () => history.replaceState(null, '', '#' + choice.value)
+        }
+      }
+    </script>
     {maps.map(({ id, title, hint, ext }) => (
       <section class={id} aria-label={title}>
         <div class="bar">
           <p>{hint}</p>
-          <div class="zoom" hidden>
-            <button aria-label="缩小" disabled>
+          <div class="zoom" role="group" aria-label="地图缩放" hidden>
+            <Button variant="ghost" size="sm" iconOnly data-zoom="out" aria-label="缩小" disabled>
               −
-            </button>
-            <button aria-label="重置缩放">100%</button>
-            <button aria-label="放大">+</button>
+            </Button>
+            <Button variant="ghost" size="sm" data-zoom="reset" aria-label="重置缩放">
+              100%
+            </Button>
+            <Button variant="ghost" size="sm" iconOnly data-zoom="in" aria-label="放大">
+              +
+            </Button>
           </div>
-          <a href={base + 'maps/' + id + '.' + ext} download={title + '.' + ext}>
+          <Button variant="outline" href={base + 'maps/' + id + '.' + ext} download={title + '.' + ext}>
             下载原图 ↓
-          </a>
+          </Button>
         </div>
         <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'}>
           <div class="sheet">
-            <img src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
+            <img
+              loading="lazy"
+              decoding="async"
+              src={base + 'maps/' + id + '.' + ext}
+              alt={'黄河科技学院' + title + '示意图'}
+            />
           </div>
         </div>
         {id === 'services' && (
@@ -77,24 +96,13 @@ const stations = [
 </Layout>
 
 <script>
-  const choices = document.querySelectorAll<HTMLInputElement>('.choices input')
-  function syncMap() {
-    const selected = [...choices].find((choice) => location.hash === '#' + choice.value)
-    const active = selected ?? choices[0]
-    active.checked = true
-  }
-  syncMap()
-  addEventListener('hashchange', syncMap)
-  addEventListener('pageshow', syncMap)
-  for (const choice of choices) {
-    choice.onchange = () => history.replaceState(null, '', '#' + choice.value)
-  }
-
   for (const panel of document.querySelectorAll<HTMLElement>('.guide section')) {
     const controls = panel.querySelector<HTMLElement>('.zoom')!
     const viewport = panel.querySelector<HTMLElement>('.viewport')!
     const sheet = panel.querySelector<HTMLElement>('.sheet')!
-    const [minus, reset, plus] = controls.querySelectorAll('button')
+    const minus = controls.querySelector<HTMLButtonElement>('[data-zoom="out"]')!
+    const reset = controls.querySelector<HTMLButtonElement>('[data-zoom="reset"]')!
+    const plus = controls.querySelector<HTMLButtonElement>('[data-zoom="in"]')!
     controls.hidden = false
     let scale = 1
     function zoom(next: number) {
@@ -174,22 +182,6 @@ const stations = [
     margin: 0 auto 0 0;
     color: var(--muted);
   }
-  a {
-    color: var(--accent);
-  }
-  button {
-    min-width: 34px;
-    height: 34px;
-    font-size: 20px;
-  }
-  button:nth-child(2) {
-    font-size: 14px;
-    width: 60px;
-  }
-  button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
   .viewport {
     overflow: auto;
     border-radius: 16px;
@@ -201,6 +193,12 @@ const stations = [
     display: block;
     width: 100%;
     filter: url(#map-sharpen);
+  }
+  .campus .sheet {
+    aspect-ratio: 1523 / 1033;
+  }
+  .services .sheet {
+    aspect-ratio: 1796 / 1280;
   }
   /* The supplied route chart is stored sideways. */
   .arrival .sheet {

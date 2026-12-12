@@ -94,7 +94,12 @@ const services = [
             {index === 0 ? (
               <Landscape />
             ) : index === 1 ? (
-              <img loading="lazy" src={base + 'maps/campus.png'} alt="" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src={base + (import.meta.env.PROD ? 'maps/campus-preview.webp' : 'maps/campus.png')}
+                alt=""
+              />
             ) : (
               <div class="sheets">
                 <div>AI / 02</div>

@@ -1,23 +1,20 @@
+import { bindFilters } from './filters'
 import { paginate } from './pagination'
 import { el, get, save } from './storage'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
-const query = document.querySelector<HTMLInputElement>('.query input')
+const query = document.querySelector<HTMLInputElement>('input#resource-query')
 const results = el('dialog section')
 const links = [...results.querySelectorAll('a')]
+const campusLinks = [...el<HTMLTemplateElement>('#campus-links').content.querySelectorAll('a')]
 const base = document.body.dataset.base!
 const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
 let tag = ''
-const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
-if (query && filters.length > 1) {
-  el('.tags').hidden = false
-  for (const button of filters)
-    button.onclick = () => {
-      tag = button.dataset.filter!
-      filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
-      search(query)
-    }
+el('.skip').onclick = (event) => {
+  event.preventDefault()
+  el('main').focus()
+  el('main').scrollIntoView()
 }
 const tags = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')]
 el('#theme').hidden = false
@@ -49,26 +46,27 @@ results.onclick = (event) => {
 dialog.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
   if (event.key === 'Enter' && event.target === input) {
-    if (results.getAttribute('aria-busy') !== 'true') results.querySelector('a')?.click()
+    results.querySelector('a')?.click()
     return
   }
   if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
   const items = [input, ...results.querySelectorAll('a')]
   const current = items.findIndex((item) => item === event.target)
-  if (current < 0 || results.getAttribute('aria-busy') === 'true') return
+  if (current < 0) return
   event.preventDefault()
   const step = event.key === 'ArrowDown' ? 1 : -1
   items[(current + step + items.length) % items.length].focus()
 })
 el('#search').onclick = open
-el('dialog button').onclick = () => dialog.close()
+el('[data-close-search]').onclick = () => dialog.close()
 document.addEventListener('keydown', (e) => {
   if (
     !dialog.open &&
+    !e.isComposing &&
     !e.ctrlKey &&
     !e.metaKey &&
     !e.altKey &&
-    !(e.target instanceof HTMLInputElement) &&
+    !(e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) &&
     e.key.toLowerCase() === 'k'
   ) {
     e.preventDefault()
@@ -102,7 +100,12 @@ async function search(field: HTMLInputElement) {
     q = original.trim().toLowerCase()
   const hits: Hit[] = []
   let failed = false
-  const directLinks = links.filter((a) => matches(a.textContent || '', q))
+  const candidates = field === input && q ? [...links, ...campusLinks] : links
+  const directLinks = candidates.filter((a) => matches(a.textContent || '', q))
+  if (field === input) {
+    results.replaceChildren(...directLinks)
+    results.scrollTop = 0
+  }
   const direct = new Set(directLinks.map((a) => a.getAttribute('href')))
   function relevant(h: Hit) {
     if (!h.chapter) return !direct.has(base + h.path)
@@ -116,6 +119,7 @@ async function search(field: HTMLInputElement) {
     try {
       const path = base + 'pagefind/pagefind.js'
       const api = await import(/* @vite-ignore */ path)
+      if (stale()) return
       const { results }: { results: Result[] } = await api.search(terms)
       // The resource grid needs every matching article. The dialog needs only 30 plus one.
       for (let i = 0; i < results.length; i += 6) {
@@ -174,6 +178,7 @@ async function search(field: HTMLInputElement) {
     }
     const count = paginate()
     el('.empty').hidden = count > 0
+    el('#reset').hidden = !q && !tag && !active.dataset.tag
     el('.listing .tag').textContent =
       [active.dataset.tag, tag].filter(Boolean).join(' / ') || (q ? '搜索结果' : '全部资源')
     const output = el('output')
@@ -190,7 +195,6 @@ async function search(field: HTMLInputElement) {
     return
   }
   results.setAttribute('aria-busy', 'false')
-  results.replaceChildren(...directLinks)
   for (const h of hits.slice(0, 30)) {
     const a = document.createElement('a')
     a.href = base + h.path + '#' + h.anchor
@@ -234,17 +238,9 @@ function bind(field: HTMLInputElement) {
 }
 bind(input)
 if (query) {
-  el('.controls').hidden = false
-  el('.query').hidden = false
-  el('.categories').hidden = false
-  el('#reset').onclick = () => {
-    query.value = ''
-    history.replaceState(null, '', location.pathname + location.search)
-    if (filters.length > 1) filters[0].click()
-    else search(query)
-    query.focus()
-  }
   bind(query)
-  addEventListener('hashchange', () => search(query))
-  search(query)
+  bindFilters(query, (value) => {
+    tag = value
+    search(query)
+  })
 }

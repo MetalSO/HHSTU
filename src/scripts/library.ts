@@ -1,4 +1,3 @@
-import { paginate } from './pagination'
 import { el, get, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
@@ -10,21 +9,6 @@ type Entry = {
 const saved = el('.saved')
 const recent = el('.recent')
 const library: Entry[] = JSON.parse(saved.dataset.library!)
-const grid = el('.grid')
-const order = el<HTMLSelectElement>('#sort')
-const articles = [...grid.querySelectorAll<HTMLAnchorElement>('.card')].map((card) => ({
-  card,
-  date: card.querySelector('time')!.dateTime,
-  title: card.querySelector('h2')!.textContent!,
-}))
-order.onchange = () => {
-  const sorted = [...articles]
-  if (order.value === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
-  if (order.value === 'new') sorted.sort((a, b) => b.date.localeCompare(a.date))
-  if (order.value === 'old') sorted.sort((a, b) => a.date.localeCompare(b.date))
-  grid.replaceChildren(...sorted.map((item) => item.card))
-  paginate()
-}
 
 function link(entry: Entry, slug: string) {
   const chapter = entry.chapters.find((c) => c.slug === slug)
@@ -52,9 +36,9 @@ function refresh() {
   recent.hidden = !history.length
 }
 
-recent.querySelector('button')!.onclick = () => {
+el('#clear-history').onclick = () => {
   if (clearHistory()) refresh()
-  else recent.querySelector('button')!.textContent = '无法清除，请检查浏览器存储权限'
+  else el('#clear-history').textContent = '无法清除，请检查浏览器存储权限'
 }
 addEventListener('pageshow', refresh)
 addEventListener('storage', refresh)

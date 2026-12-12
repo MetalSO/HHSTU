@@ -28,3 +28,16 @@ draft: true
 - 附件放在 public 下，并在 content/files.json 添加记录，如 `{"id":"math-pdf","category":"高等数学","file":"高等数学/大纲.pdf"}`。在相关文章头部添加 `attachments: [math-pdf]`。未关联的记录仍在首页展示。public 的文件会直接公开。
 - 确认资料允许公开分享，标明作者、来源和授权信息。提交前按 README 运行检查、构建与测试。
 
+## 交互组件
+
+页面操作使用 `src/components/Button.astro`。传入 `href` 会生成链接，支持下载和新窗口。省略它会生成默认类型为 `button` 的按钮。正文和导航中的普通链接直接用 `<a>`。
+
+```astro
+<Button variant="primary" size="lg" href={base + 'resources/'}>浏览资源</Button>
+<Button variant="outline" aria-pressed="false" data-filter="复习">复习</Button>
+<Button variant="ghost" size="sm" iconOnly aria-label="关闭" data-close-search>×</Button>
+```
+
+- 主操作用 `primary`，次操作默认 `secondary`，强对比入口用 `contrast`，筛选和分页用 `outline`，轻量工具用 `ghost`。尺寸为 `sm`、`md`（默认）、`lg`。
+- 图标按钮必须提供 `aria-label`。切换状态使用 `aria-pressed`，当前分类使用 `aria-current="true"`，不可用的按钮使用 `disabled`。事件绑定使用稳定的属性，避免依赖元素顺序。
+- 搜索框使用 `SearchField.astro`，通过 `label` 提供可访问名称，默认插槽可以放结果计数或关闭按钮。

@@ -1,4 +1,5 @@
 ---
+import Button from '../../components/Button.astro'
 import { render } from 'astro:content'
 import { posts, base } from '../../lib/catalog'
 import Layout from '../../components/Layout.astro'
@@ -56,18 +57,18 @@ for (const key of p.legacyChapters)
     </aside>
     <article>
       <div class="paper">
-        <div class="tools" hidden>
-          <button class="bookmark" aria-pressed="false">
+        <div class="tools" role="group" aria-label="阅读设置" hidden>
+          <Button variant="ghost" size="sm" class="bookmark" aria-pressed="false">
             书签
-          </button>
-          <button id="mode"></button>
-          <button id="minus" aria-label="缩小字号">
+          </Button>
+          <Button variant="ghost" size="sm" id="mode"></Button>
+          <Button variant="ghost" size="sm" id="minus" aria-label="缩小字号">
             A−
-          </button>
-          <button id="plus" aria-label="放大字号">
+          </Button>
+          <Button variant="ghost" size="sm" id="plus" aria-label="放大字号">
             A+
-          </button>
-          <button id="spacing">行距</button>
+          </Button>
+          <Button variant="ghost" size="sm" id="spacing" aria-pressed="false">行距</Button>
         </div>
         <div id="intro">
           <a class="resume" hidden>
