@@ -52,16 +52,6 @@ body:has(.shelf) {
 .controls select {
   width: 100%;
   margin-top: 8px;
-  background: var(--paper);
-  color: var(--fg);
-  height: 50px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0 14px;
-  font-size: 14px;
-  font-family: inherit;
-  font-weight: 400;
-  cursor: pointer;
 }
 .controls output {
   font: 12px monospace;

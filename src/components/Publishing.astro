@@ -1,7 +1,6 @@
 ---
 import { posts, base } from '../lib/catalog'
 import Rise from './Rise.astro'
-const { calendar = false } = Astro.props
 const month = posts[0]?.date.slice(0, 7) ?? ''
 const [year, num] = month.split('-').map(Number)
 const days = Array.from(
@@ -13,23 +12,13 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
 
 {posts.length > 0 && (
   <section class="publishing" data-enter>
-    <small>{calendar ? '站内发布 / JOURNAL' : '文章索引 / BLOG'}</small>
+    <small>站内发布 / JOURNAL</small>
     <h2>
-      {calendar ? '最新文章与' : '按主题浏览'}
-      <Rise text={calendar ? '发布日历' : '学习笔记'} />
+      最新文章与
+      <Rise text="发布日历" />
     </h2>
     <div class="columns">
       <div>
-        {!calendar && (
-          <div class="topics" hidden>
-            {['全部', ...new Set(posts.map((p) => p.category))].map((topic, i) => (
-              <button type="button" aria-pressed={i === 0} data-topic={i ? topic : ''}>
-                {topic}
-              </button>
-            ))}
-            <input type="search" placeholder="搜索文章" aria-label="搜索本站笔记" />
-          </div>
-        )}
         {posts.map((p, i) => (
           <a class="record" data-category={p.category} data-date={p.date} href={p.url}>
             <small>{String(i + 1).padStart(2, '0')}</small>
@@ -47,57 +36,42 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
           全部资源 →
         </a>
       </div>
-      {calendar ? (
-        <div class="dates" hidden>
-          <button class="reset" type="button" aria-label="显示全部文章">
-            {year} 年 {num} 月　·　全部
-          </button>
-          {Array.from('一二三四五六日').map((d) => (
-            <span>{d}</span>
-          ))}
-          {days.map((date, i) => {
-            const active = posts.some((p) => p.date === date)
-            return (
-              <button
-                type="button"
-                style={i === 0 ? 'grid-column-start:' + (offset + 1) : ''}
-                disabled={!active}
-                data-day={date}
-                aria-label={date}
-                aria-pressed="false"
-              >
-                {i + 1}
-              </button>
-            )
-          })}
-        </div>
-      ) : (
-        <div class="recent">
-          <small>近期写作</small>
-          {posts.slice(0, 4).map((p) => (
-            <a href={p.url}>{p.title}</a>
-          ))}
-        </div>
-      )}
+      <div class="dates" hidden>
+        <button class="reset" type="button" aria-label="显示全部文章">
+          {year} 年 {num} 月　·　全部
+        </button>
+        {Array.from('一二三四五六日').map((d) => (
+          <span>{d}</span>
+        ))}
+        {days.map((date, i) => {
+          const active = posts.some((p) => p.date === date)
+          return (
+            <button
+              type="button"
+              style={i === 0 ? 'grid-column-start:' + (offset + 1) : ''}
+              disabled={!active}
+              data-day={date}
+              aria-label={date}
+              aria-pressed="false"
+            >
+              {i + 1}
+            </button>
+          )
+        })}
+      </div>
     </div>
   </section>
 )}
 <script>
   for (const panel of document.querySelectorAll<HTMLElement>('.publishing')) {
-    const controls = panel.querySelector<HTMLElement>('.dates,.topics')!
+    const controls = panel.querySelector<HTMLElement>('.dates')!
     controls.hidden = false
-    const input = panel.querySelector('input')
     const records = panel.querySelectorAll<HTMLElement>('.record')
     function filter() {
       const selected = controls.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset
-      const query = input?.value.trim().toLowerCase() || ''
       let count = 0
       for (const link of records) {
-        link.hidden = !!(
-          (selected?.day && selected.day !== link.dataset.date) ||
-          (selected?.topic && selected.topic !== link.dataset.category) ||
-          !link.textContent?.toLowerCase().includes(query)
-        )
+        link.hidden = !!selected?.day && selected.day !== link.dataset.date
         if (!link.hidden) count++
       }
       panel.querySelector('p')!.hidden = count > 0
@@ -112,7 +86,6 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
           filter()
         }),
     )
-    input?.addEventListener('input', filter)
   }
 </script>
 <style>
@@ -146,8 +119,7 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
     font: 13px monospace;
     color: var(--muted);
   }
-  .dates,
-  .recent {
+  .dates {
     background: var(--paper);
     border: 1px solid var(--line);
     padding: clamp(14px, 2vw, 32px);
@@ -160,8 +132,7 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
     align-items: center;
     font: 14px monospace;
   }
-  button,
-  input {
+  button {
     font: inherit;
     color: inherit;
     border: 0;
@@ -195,28 +166,12 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
     color: var(--paper);
     background: var(--accent);
   }
-  .recent a,
   .all {
     display: block;
     margin-top: 18px;
   }
   .all {
     color: var(--accent);
-  }
-  .topics {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 26px;
-  }
-  .topics > * {
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    min-width: 0;
-  }
-  .topics input {
-    flex: 1 1 150px;
   }
   @media (max-width: 760px) {
     .columns {
@@ -226,9 +181,7 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
     .dates {
       grid-row: 1;
     }
-    .recent {
-      display: none;
-    }
+
     .record {
       gap: 12px;
     }

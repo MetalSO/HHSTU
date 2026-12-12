@@ -7,6 +7,7 @@ import { posts, files, categories, categoryId } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
 import Cover from '../components/Cover.astro'
 import '../styles/resources.css'
+import '../styles/choice.css'
 const resources = [...posts, ...files]
 const library = await Promise.all(
   posts.map(async (p) => {
@@ -39,7 +40,7 @@ const library = await Promise.all(
       </div>
       <label>
         文章排序
-        <select id="sort">
+        <select class="choice" id="sort">
           <option value="default">默认顺序</option>
           <option value="new">最新发布</option>
           <option value="old">最早发布</option>
