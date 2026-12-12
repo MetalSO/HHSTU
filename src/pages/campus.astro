@@ -4,13 +4,14 @@ import Layout from '../components/Layout.astro'
 import { base } from '../lib/catalog'
 
 const maps = [
-  { id: 'campus', title: '校园地图', hint: '查看校门、教学楼、宿舍和体育场馆。' },
+  { id: 'campus', ext: 'png', title: '校园地图', hint: '查看校门、教学楼、宿舍和体育场馆。' },
+  { id: 'services', ext: 'jpg', title: '快递与食堂', hint: '圆圈标示快递站，方框标示食堂。取件请以快递通知为准。' },
   {
     id: 'arrival',
+    ext: 'jpg',
     title: '新生路线',
     hint: '红星标示各学部报到处，蓝色箭头标示机动车路线。请以当年迎新通知为准。',
   },
-  { id: 'services', title: '快递与食堂', hint: '圆圈标示快递站，方框标示食堂。取件请以快递通知为准。' },
 ]
 const stations = [
   ['顺丰', '新 19 号宿舍楼东侧'],
@@ -40,7 +41,7 @@ const stations = [
         </label>
       ))}
     </div>
-    {maps.map(({ id, title, hint }) => (
+    {maps.map(({ id, title, hint, ext }) => (
       <section class={id} aria-label={title}>
         <div class="bar">
           <p>{hint}</p>
@@ -51,13 +52,13 @@ const stations = [
             <button aria-label="重置缩放">100%</button>
             <button aria-label="放大">+</button>
           </div>
-          <a href={base + 'maps/' + id + '.jpg'} download={title + '.jpg'}>
+          <a href={base + 'maps/' + id + '.' + ext} download={title + '.' + ext}>
             下载原图 ↓
           </a>
         </div>
         <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'}>
           <div class="sheet">
-            <img src={base + 'maps/' + id + '.jpg'} alt={'黄河科技学院' + title + '示意图'} />
+            <img src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
           </div>
         </div>
         {id === 'services' && (
