@@ -80,12 +80,6 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     <main>
       <slot />
     </main>
-    <footer>
-      © HHSTU
-      <a class="back-top" href="#">
-        返回顶部 ↑
-      </a>
-    </footer>
     <dialog aria-label="资源搜索">
       <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="搜索" />
       <button aria-label="关闭">×</button>

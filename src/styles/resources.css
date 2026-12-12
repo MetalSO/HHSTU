@@ -97,66 +97,77 @@ body:has(.shelf) {
   font-size: 13px;
 }
 .shelf .card {
-  border-radius: 20px;
   color: var(--fg);
 }
 .shelf .info {
-  grid-template-rows: auto auto 1fr auto;
-  padding: 24px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 20px;
   align-items: center;
 }
-.shelf .info small {
-  position: static;
-  grid-column: 1/-1;
-  padding: 0;
-  margin-bottom: 10px;
-  background: none;
-  color: var(--accent);
-  font-size: 12px;
-}
-.info small::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 4px var(--tint);
-}
-.shelf .info h2 {
-  font-size: 23px;
-  line-height: 1.35;
+.shelf .info h2,
+.shelf .info p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
 }
 .shelf .info p {
-  margin: 12px 0 18px;
+  margin: 4px 0 8px;
 }
-.read-action {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  background: var(--fg);
-  color: var(--paper);
-  padding: 6px 6px 6px 18px;
-  border-radius: 24px;
-  font-size: 13px;
-  font-weight: bold;
-}
-.read-action b {
+.shelf .info .read-action {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: color-mix(in srgb, currentColor 15%, transparent);
-  color: inherit;
-  font-size: 17px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
 }
-.card:is(:hover, :focus-visible) .read-action {
+.shelf .card:is(:hover, :focus-visible) .read-action {
   background: var(--accent);
-}
-.card:is(:hover, :focus-visible) b {
+  color: var(--paper);
   transform: rotate(45deg);
+}
+.pagination {
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+  padding: 28px 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.pagination button,
+.pagination span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 0 16px;
+}
+.pagination span {
+  min-width: 44px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0 10px;
+}
+.pagination p {
+  width: 100%;
+  text-align: center;
+  margin-top: 9px;
+  font: 12px/1.6 monospace;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.pagination button:disabled {
+  color: var(--muted);
+}
+.pagination button:enabled:hover {
+  border-color: var(--accent);
 }
 @media (min-width: 801px) {
   body:has(.shelf) nav {
@@ -169,30 +180,6 @@ body:has(.shelf) {
     left: calc(50% - 8px);
     border-radius: 2px;
     box-shadow: 0 1px 8px currentColor;
-  }
-  .grid .card:nth-child(1 of :not([hidden])) {
-    grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: 60% 40%;
-    align-items: center;
-    border-radius: 24px;
-    .artwork {
-      height: 100%;
-      display: grid;
-      align-items: center;
-      padding: clamp(18px, 2vw, 28px);
-      border-right: 1px solid var(--line);
-      background:
-        radial-gradient(var(--line) 1px, transparent 1px) 0 0/22px 22px,
-        radial-gradient(ellipse at 40% 100%, var(--tint), transparent 75%);
-    }
-    .cover {
-      border-radius: 12px;
-      box-shadow: 0 12px 32px var(--tint);
-    }
-    .info h2 {
-      font-size: clamp(24px, 2.2vw, 32px);
-    }
   }
 }
 @media (max-width: 800px) {
@@ -218,10 +205,13 @@ body:has(.shelf) {
     display: none;
   }
   .shelf .info {
-    padding: 18px;
+    padding: 12px 14px;
   }
   .shelf .info h2 {
-    font-size: 20px;
+    font-size: 16px;
+  }
+  .pagination button {
+    padding: 0 10px;
   }
   .listing {
     padding: 24px 0;
@@ -293,7 +283,6 @@ body:has(.shelf) {
       animation: draw 0.68s 0.35s ease-out backwards;
     }
     .read-action,
-    .read-action b,
     .filters > * {
       transition:
         background 0.25s,

@@ -50,8 +50,7 @@ article a {
   color: var(--accent);
 }
 .wrap,
-nav,
-footer {
+nav {
   width: min(1184px, 90%);
   margin: auto;
 }
@@ -65,8 +64,7 @@ nav,
 .start,
 .tabs,
 .end,
-#search,
-footer {
+#search {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -460,11 +458,6 @@ article strong {
 }
 b {
   float: right;
-}
-footer {
-  padding: 30px 0;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
 }
 dialog {
   width: min(92%, 580px);
@@ -892,7 +885,6 @@ dialog small {
   header,
   aside,
   .return,
-  footer,
   .tools,
   .pager,
   .progress,

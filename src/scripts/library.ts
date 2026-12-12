@@ -1,3 +1,4 @@
+import { paginate } from './pagination'
 import { el, get, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
@@ -22,6 +23,7 @@ order.onchange = () => {
   if (order.value === 'new') sorted.sort((a, b) => b.date.localeCompare(a.date))
   if (order.value === 'old') sorted.sort((a, b) => a.date.localeCompare(b.date))
   grid.replaceChildren(...sorted.map((item) => item.card))
+  paginate()
 }
 
 function link(entry: Entry, slug: string) {

@@ -71,17 +71,16 @@ test('filter by tag and reset', async ({ page }) => {
   await expect(page.locator('.card:visible')).toHaveCount(3)
 })
 
-test('search inside a book and return to the top without losing the chapter', async ({ page }) => {
+test('search inside a book without the legacy footer', async ({ page }) => {
   await page.goto('read/final-review/#exam')
   await page.keyboard.press('k')
   await page.locator('dialog input').fill('社会主义改造理论')
   await page.locator('dialog a[href$="#chapter-three"]').click({ timeout: 6000 })
   await expect(page.locator('dialog')).toBeHidden()
   await expect(page.locator('#chapter-three')).toBeInViewport()
-  await page.locator('.back-top').click()
+  await expect(page.locator('footer')).toHaveCount(0)
   await expect(page).toHaveURL(/#chapter-three$/)
   await expect(page.locator('#chapter-three')).toBeVisible()
-  await expect(page.locator('h1')).toBeInViewport()
 })
 
 test('bookmarks survive navigation and can be removed', async ({ page }) => {
@@ -247,10 +246,12 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
   await expect(page.locator('html')).toHaveClass(/dark/)
 })
 
-test('resource sort, filtered feature and footer', async ({ page }) => {
+test('resource sort, filtering and pagination', async ({ page }) => {
   await page.goto('resources/')
-  await expect(page.locator('footer a')).toHaveCount(1)
-  await expect(page.locator('footer .back-top')).toBeVisible()
+  await expect(page.locator('footer')).toHaveCount(0)
+  await expect(page.locator('.pagination p')).toHaveText('第 1 页 / 共 1 页 · 12 项/页')
+  await expect(page.locator('.pagination .prev')).toBeDisabled()
+  await expect(page.locator('.pagination .next')).toBeDisabled()
   const cards = page.locator('.card:visible')
   const dates = () => cards.locator('time').evaluateAll(nodes => nodes.map(node => node.dateTime))
   const original = await dates()
@@ -262,6 +263,27 @@ test('resource sort, filtered feature and footer', async ({ page }) => {
   expect(await dates()).toEqual(original)
   await page.locator('.categories').getByText('毛概').click()
   await expect(cards).toHaveCount(1)
-  await expect(cards.first()).toHaveCSS('grid-column-start', '1')
+  await expect(cards.first()).toHaveCSS('grid-column-start', 'auto')
   await expect(page.locator('.stats')).toContainText('显示 3 项')
+})
+
+test('paginate articles and files together, reset on filtering', async ({ page }) => {
+  await page.route('**/resources/', async route => {
+    const response = await route.fetch()
+    const html = await response.text()
+    const card = html.match(/<a class="card"[^>]*>[\s\S]*?<\/a>/)![0]
+    await route.fulfill({ response, body: html.replace(card, () => card.repeat(11)) })
+  })
+  await page.goto('resources/')
+  await expect(page.locator('.card:visible')).toHaveCount(12)
+  await page.locator('.pagination .next').click()
+  await expect(page.locator('.card:visible')).toHaveCount(1)
+  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await expect(page.locator('.pagination .next')).toBeDisabled()
+  await page.locator('.pagination .prev').click()
+  await expect(page.locator('.card:visible')).toHaveCount(12)
+  await page.locator('.pagination .next').click()
+  await page.getByLabel('筛选资源').fill('pptx')
+  await expect(page.locator('.pagination p')).toContainText('第 1 页 / 共 1 页')
+  await expect(page.locator('.file-row:visible')).toHaveCount(1)
 })

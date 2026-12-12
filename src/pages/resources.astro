@@ -112,9 +112,7 @@ const library = await Promise.all(
             <h2>{p.title}</h2>
             <p>{p.summary}</p>
             <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
-            <span class="read-action" aria-hidden="true">
-              阅读文章 <b>↗</b>
-            </span>
+            <b class="read-action" aria-hidden="true">↗</b>
           </div>
         </a>
       ))}
@@ -144,6 +142,12 @@ const library = await Promise.all(
     <p class="empty" hidden>
       没有匹配的资源。<button id="reset">清空筛选</button>
     </p>
+    <div class="pagination" role="navigation" aria-label="资源分页" hidden>
+      <button class="prev">‹　上一页</button>
+      <span aria-current="page"></span>
+      <button class="next">下一页　›</button>
+      <p aria-live="polite"></p>
+    </div>
   </div>
 </Layout>
 <script>

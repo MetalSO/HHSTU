@@ -1,3 +1,4 @@
+import { paginate } from './pagination'
 import { el, get, save } from './storage'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
@@ -21,13 +22,6 @@ if (query && filters.length > 1) {
 const tags = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')]
 el('#theme').hidden = false
 el('#search').hidden = false
-el('.back-top').onclick = (event) => {
-  event.preventDefault()
-  window.scrollTo(0, 0)
-  const logo = el('.logo')
-  const target = logo.offsetWidth ? logo : el('.tabs a')
-  target.focus({ preventScroll: true })
-}
 function theme(dark: boolean) {
   el('#theme').setAttribute('aria-pressed', String(dark))
   document.documentElement.classList.toggle('dark', dark)
@@ -168,22 +162,20 @@ async function search(field: HTMLInputElement) {
     for (const card of cards) {
       const hit = byPath.get(card.getAttribute('href')!.split('#')[0])
       const labels: string[] = JSON.parse(card.dataset.tags || '[]')
-      card.hidden =
+      const excluded =
         (!!tag && !labels.includes(tag)) ||
         (!!active.dataset.tag && card.dataset.category !== active.dataset.tag) ||
         (!hit && !matches(card.textContent + ' ' + labels.join(' '), q))
+      card.toggleAttribute('data-excluded', excluded)
       if (card.matches('.card')) {
         const path = card.getAttribute('href')!.split('#')[0]
         card.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
       }
     }
-    el('.grid').hidden = !el('.card:not([hidden])')
-    el('.attachments').hidden = !el('.file-row:not([hidden])')
-    const count = cards.filter((c) => !c.hidden).length
+    const count = paginate()
     el('.empty').hidden = count > 0
     el('.listing .tag').textContent =
       [active.dataset.tag, tag].filter(Boolean).join(' / ') || (q ? '搜索结果' : '全部资源')
-    el('.stats').textContent = '共 ' + cards.length + ' 项 · 显示 ' + count + ' 项'
     const output = el('output')
     output.textContent =
       warning || String(count).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
@@ -222,7 +214,7 @@ async function search(field: HTMLInputElement) {
   if (!results.childElementCount && !failed) results.append('没有匹配的资源')
 }
 function setFiltering(busy: boolean) {
-  for (const area of [el('.grid'), el('.attachments')]) {
+  for (const area of [el('.grid'), el('.attachments'), el('.pagination')]) {
     area.inert = busy
     area.setAttribute('aria-busy', String(busy))
   }
