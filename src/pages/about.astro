@@ -2,6 +2,8 @@
 import Button from '../components/Button.astro'
 import Layout from '../components/Layout.astro'
 import Story from '../components/Story.astro'
+import Rise from '../components/Rise.astro'
+import Publishing from '../components/Publishing.astro'
 import { base, posts } from '../lib/catalog'
 ---
 
@@ -10,9 +12,10 @@ import { base, posts } from '../lib/catalog'
     <section class="hero opening bio">
       <div class="wrap intro">
         <div>
-          <div class="tag">关于我 / ABOUT</div>
+          <div class="terminal">~/about　05 / 06</div>
+          <div class="tag">关于我</div>
           <h1>
-            你好，我是 <i>SO</i>
+            我是 <Rise text="MetalSO" />
           </h1>
           <p>来自河南驻马店，读网络空间安全专业。平时研究 AI 智能体，也用虚幻引擎做游戏。</p>
         </div>
@@ -28,21 +31,28 @@ import { base, posts } from '../lib/catalog'
       </div>
     </section>
     <div class="wrap">
-      <section class="memo" data-enter>
+      <section class="memo">
         <div>
           <small>01 / 个人档案</small>
-          <h2>代码与日常</h2>
+          <h2>
+            代码与
+            <Rise text="日常" />
+          </h2>
+          <div class="steps" aria-hidden="true">
+            <span id="step">01</span> / 04
+          </div>
           <a href="https://metalso.github.io/about/">关于作者 ↗</a>{' '}
           <a href="https://github.com/MetalSO">GitHub ↗</a>
         </div>
-        <div>
-          <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
-          <p>
+        <div class="passages">
+          <h3 data-enter>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
+          <p data-enter>
             我在尝试让 AI 帮忙制定学习计划，也在给不同场景搭建智能体。偶尔还会写点好玩的，比如用
             TypeScript 做的桌面宠物 <a href="https://github.com/MetalSO/XiaoXiaoPet">XiaoXiaoPet ↗</a>。
           </p>
-          <p>
-            离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。如果你也在黄科大，希望这份指南能帮你找到报到的路，或者期末前急着找的那份课件。
+          <p data-enter>离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。</p>
+          <p data-enter>
+            如果你也在黄科大，希望这份指南能帮你找到报到的路，或者期末前急着找的那份课件。
           </p>
         </div>
       </section>
@@ -51,7 +61,8 @@ import { base, posts } from '../lib/catalog'
       <div class="wrap">
         <small>02 / 发布记录</small>
         <h2>
-          写作<i>时间线</i>
+          写作
+          <Rise text="时间线" />
         </h2>
         <div class="chronology">
           {posts.map((post) => (
@@ -70,6 +81,9 @@ import { base, posts } from '../lib/catalog'
         <a href={base + 'resources/'}>查看全部资源 →</a>
       </div>
     </section>
+    <div class="wrap">
+      <Publishing />
+    </div>
     <section class="wrap outro" data-enter>
       <div>
         <small>03 / 联系方式</small>
@@ -82,6 +96,14 @@ import { base, posts } from '../lib/catalog'
   </Story>
 </Layout>
 <script>
+  const paragraphs = [...document.querySelectorAll('.passages > *')]
+  const step = document.querySelector<HTMLElement>('#step')!
+  function progress() {
+    const count = paragraphs.filter((p) => p.getBoundingClientRect().top < innerHeight * 0.55).length
+    step.textContent = '0' + Math.max(1, count)
+  }
+  progress()
+  window.addEventListener('scroll', progress, { passive: true })
   const clock = document.querySelector('#beijing')!
   const format = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', timeStyle: 'medium' })
   function tick() {
@@ -90,3 +112,36 @@ import { base, posts } from '../lib/catalog'
   tick()
   setInterval(tick, 1000)
 </script>
+<style>
+  .memo > div:first-child {
+    position: sticky;
+    top: 126px;
+  }
+  .steps {
+    font: 16px monospace;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .steps span {
+    font-size: 32px;
+    color: var(--accent);
+  }
+  .memo .passages > * {
+    padding: 24px 0 46px;
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+  .memo .passages h3 {
+    padding-top: 0;
+    font-size: clamp(24px, 2.3vw, 34px);
+  }
+  @media (max-width: 760px) {
+    .memo > div:first-child {
+      position: static;
+    }
+    .steps {
+      display: none;
+    }
+  }
+</style>

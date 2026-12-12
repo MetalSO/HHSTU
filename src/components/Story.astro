@@ -13,6 +13,19 @@
     { rootMargin: '0px 0px -6%' },
   )
   document.querySelectorAll('[data-enter]').forEach((el) => observer.observe(el))
+  if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+    document
+      .querySelectorAll<HTMLElement>('.opening,.chronology a,.outro,.shortcut')
+      .forEach((panel) => {
+        panel.onpointermove = (e) => {
+          const rect = panel.getBoundingClientRect()
+          panel.style.setProperty(
+            '--spot',
+            e.clientX - rect.left + 'px ' + (e.clientY - rect.top) + 'px',
+          )
+        }
+      })
+  }
 </script>
 <style is:global>
   .story {
@@ -30,12 +43,12 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-    min-height: 85svh;
+    min-height: min(90svh, 960px);
     padding: 100px 0 42px;
     border: 0;
   }
   .story .opening h1 {
-    font-size: clamp(44px, 5.9vw, 84px);
+    font-size: clamp(44px, 4.8vw, 68px);
     letter-spacing: -0.05em;
     margin: 26px 0;
   }
@@ -64,19 +77,6 @@
     color: var(--muted);
     font: 13px monospace;
   }
-  .story .ribbon {
-    display: flex;
-    overflow: hidden;
-    background: var(--fg);
-    color: var(--bg);
-    padding: 20px 0;
-    font-size: clamp(17px, 2vw, 30px);
-    letter-spacing: 0.07em;
-  }
-  .story .ribbon span {
-    white-space: pre;
-    flex: none;
-  }
   .story .scene,
   .story .memo {
     display: grid;
@@ -84,11 +84,52 @@
     align-items: center;
     gap: 8%;
     padding: clamp(64px, 9vw, 144px) 0;
-    min-height: 82svh;
+    min-height: min(78svh, 840px);
     border-bottom: 1px solid var(--line);
   }
-  .story .scene:nth-child(even) .plate {
-    order: 1;
+  @media (min-width: 761px) {
+    .story .scene {
+      grid-template-columns: 1fr 1.28fr;
+      grid-template-rows: auto auto 1fr 1fr;
+      gap: 16px;
+      min-height: 0;
+      padding: clamp(68px, 7vw, 120px) 0;
+    }
+    .scene-content {
+      display: contents;
+    }
+    .scene-content small,
+    .story .scene h2 {
+      grid-column: 1/-1;
+      margin: 0;
+    }
+    .story .scene h2 {
+      margin-bottom: 28px;
+    }
+    .story .scene .plate {
+      grid-area: 3/1/5/2;
+      align-self: stretch;
+      aspect-ratio: auto;
+      min-height: 320px;
+    }
+    .story .scene:nth-child(even) {
+      grid-template-columns: 1.28fr 1fr;
+    }
+    .story .scene:nth-child(even) .plate {
+      grid-column: 2;
+    }
+    .story .scene .shortcut {
+      height: 100%;
+      align-content: center;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: clamp(22px, 3vw, 44px);
+      background: var(--paper);
+      transition: border-color 0.4s;
+    }
+    .story .scene .shortcut:hover {
+      border-color: var(--accent);
+    }
   }
   .story small,
   .chronology time {
@@ -314,11 +355,6 @@
     margin-top: 22px;
     color: var(--accent);
   }
-  @keyframes drift {
-    to {
-      transform: translateX(-100%);
-    }
-  }
   @keyframes revolve {
     to {
       transform: rotate(360deg);
@@ -332,7 +368,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .story .intro > div:first-child > *,
-    .story .shown {
+    .story .shown:not(.rise) {
       animation: arrive 0.88s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
     .story .intro h1 {
@@ -340,12 +376,6 @@
     }
     .story .intro p {
       animation-delay: 0.18s !important;
-    }
-    .story .ribbon span {
-      animation: drift 32s linear infinite;
-    }
-    .story .ribbon:hover span {
-      animation-play-state: paused;
     }
     .orbit:before,
     .orbit:after {
@@ -410,6 +440,41 @@
     .sheets {
       font-size: 10px;
       inset: 14% 26%;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .story :is(.opening, .chronology a, .outro, .shortcut) {
+      position: relative;
+      isolation: isolate;
+    }
+    .story :is(.opening, .chronology a, .outro, .shortcut)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(
+        320px at var(--spot, 50% 50%),
+        color-mix(in srgb, var(--accent) 12%, transparent),
+        transparent
+      );
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .story :is(.opening, .chronology a, .outro, .shortcut):hover::after {
+      opacity: 1;
+    }
+    .story .scene.shown .shortcut {
+      animation: arrive 0.75s 0.15s backwards;
+    }
+    .story .scene.shown .shortcut:last-child {
+      animation-delay: 0.26s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story * {
+      transition: none !important;
     }
   }
 </style>

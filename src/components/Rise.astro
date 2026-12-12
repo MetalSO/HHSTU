@@ -1,0 +1,58 @@
+---
+const { text } = Astro.props as { text: string }
+---
+
+<span class="rise" data-enter>
+  {Array.from(text).map((letter, i) => (
+    <span style={'--i:' + i}>{letter}</span>
+  ))}
+  <svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none">
+    <path
+      d="M3 11Q100 -2 297 6Q211 4 135 12"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"
+      pathLength="1"
+    />
+  </svg>
+</span>
+<style>
+  .rise {
+    position: relative;
+    display: inline-block;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .rise span {
+    display: inline-block;
+  }
+  svg {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0.17em;
+    overflow: visible;
+  }
+  @keyframes up {
+    from {
+      transform: translateY(0.52em) rotate(4deg);
+      opacity: 0;
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shown span {
+      animation: up 0.9s cubic-bezier(0.18, 0.8, 0.16, 1) calc(0.08s + var(--i) * 0.045s) backwards;
+    }
+    .shown path {
+      stroke-dasharray: 1;
+      animation: trace 0.9s ease 0.55s backwards;
+    }
+  }
+</style>

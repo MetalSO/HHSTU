@@ -4,6 +4,9 @@ import Layout from '../components/Layout.astro'
 import Landscape from '../components/Landscape.astro'
 import Story from '../components/Story.astro'
 import Particles from '../components/Particles.astro'
+import Marquee from '../components/Marquee.astro'
+import Rise from '../components/Rise.astro'
+import Publishing from '../components/Publishing.astro'
 import { base, categories, categoryId, posts, files } from '../lib/catalog'
 
 const services = [
@@ -63,7 +66,7 @@ const services = [
           <h1>
             黄科大
             <br />
-            <i>校园与学习</i>
+            <Rise text="校园与学习" />
           </h1>
           <p>
             从第一天报到，到第一场期末考试。
@@ -78,11 +81,7 @@ const services = [
         <span>向下浏览 ↓</span>
       </div>
     </section>
-    <div class="ribbon" aria-hidden="true">
-      {[0, 1, 2, 3].map(() => (
-        <span>校园指南　✳　 新生报到　✳　 校园生活　✳　 课程笔记　✳　 AI 实践　✳　 </span>
-      ))}
-    </div>
+    <Marquee />
     <div class="wrap">
       {[
         ['初到黄科大', 'ARRIVAL', [1, 3]],
@@ -113,11 +112,13 @@ const services = [
               </div>
             )}
           </div>
-          <div>
+          <div class="scene-content">
             <small>
               0{index + 1} / {label}
             </small>
-            <h2>{name}</h2>
+            <h2>
+              <Rise text={String(name)} />
+            </h2>
             {(ids as number[]).map((id) => {
               const [title, description, path, icon] = services[id]
               return (
@@ -146,6 +147,7 @@ const services = [
           </div>
         </section>
       ))}
+      <Publishing calendar />
       <section class="outro" data-enter>
         <div>
           <small>CONTACT / 联系方式</small>

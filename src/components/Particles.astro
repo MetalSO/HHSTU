@@ -1,5 +1,6 @@
 <div class="object">
   <button type="button" aria-label="切换粒子形态">
+    <div class="frame" aria-hidden="true"></div>
     <canvas width="960" height="840" aria-hidden="true"></canvas>
     <span>01 / 03　 知识星球　↻</span>
   </button>
@@ -8,6 +9,41 @@
   </button>
 </div>
 <style>
+  .frame {
+    position: absolute;
+    inset: 6% 3% 12%;
+    pointer-events: none;
+    color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background:
+      linear-gradient(currentColor 0 0) left top,
+      linear-gradient(currentColor 0 0) left bottom,
+      linear-gradient(currentColor 0 0) right top,
+      linear-gradient(currentColor 0 0) right bottom;
+    background-size: 16px 1px;
+    background-repeat: no-repeat;
+  }
+  .frame:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    background-size: 1px 16px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame {
+      animation: focus-in 1s ease-out backwards;
+      transition: transform 0.55s;
+    }
+    button:hover .frame {
+      transform: scale(0.96);
+    }
+    @keyframes focus-in {
+      from {
+        opacity: 0;
+        transform: scale(1.08);
+      }
+    }
+  }
   .object {
     position: relative;
     color: var(--accent);
