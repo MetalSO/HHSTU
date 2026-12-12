@@ -74,7 +74,7 @@ test('reading spacing exposes the restored toggle state', async ({ page }) => {
 test('actions keep native semantics and accessible names across pages', async ({ page }) => {
   for (const path of ['./', 'resources/', 'campus/', 'read/final-review/', 'contact/', 'about/']) {
     await page.goto(path)
-    await expect(page.locator('button:not([type="button"]), a.btn:not([href])')).toHaveCount(0)
+    await expect(page.locator('button:not([type="button"], form button[type="submit"]), a.btn:not([href])')).toHaveCount(0)
     for (const control of await page.locator('.btn:visible').all()) {
       await expect(control).toHaveAccessibleName(/\S/)
     }

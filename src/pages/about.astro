@@ -45,13 +45,13 @@ import { base, posts } from '../lib/catalog'
           <a href="https://github.com/MetalSO">GitHub ↗</a>
         </div>
         <div class="passages">
-          <h3 data-enter>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
-          <p data-enter>
+          <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
+          <p>
             我在尝试让 AI 帮忙制定学习计划，也在给不同场景搭建智能体。偶尔还会写点好玩的，比如用
             TypeScript 做的桌面宠物 <a href="https://github.com/MetalSO/XiaoXiaoPet">XiaoXiaoPet ↗</a>。
           </p>
-          <p data-enter>离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。</p>
-          <p data-enter>
+          <p>离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。</p>
+          <p>
             如果你也在黄科大，希望这份指南能帮你找到报到的路，或者期末前急着找的那份课件。
           </p>
         </div>
@@ -66,7 +66,7 @@ import { base, posts } from '../lib/catalog'
         </h2>
         <div class="chronology">
           {posts.map((post) => (
-            <div data-enter>
+            <div>
               <a href={post.url}>
                 <time datetime={post.date}>{post.date.replaceAll('-', ' / ')}</time>
                 <h3>{post.title}</h3>
@@ -84,7 +84,7 @@ import { base, posts } from '../lib/catalog'
     <div class="wrap">
       <ArticleIndex />
     </div>
-    <section class="wrap outro" data-enter>
+    <section class="wrap outro">
       <div>
         <small>03 / 联系方式</small>
         <h2>一起补充这份指南。</h2>

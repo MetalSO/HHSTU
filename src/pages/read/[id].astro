@@ -3,7 +3,6 @@ import Button from '../../components/Button.astro'
 import { render } from 'astro:content'
 import { posts, base } from '../../lib/catalog'
 import Layout from '../../components/Layout.astro'
-import Cover from '../../components/Cover.astro'
 export function getStaticPaths() {
   return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
 }
@@ -16,24 +15,11 @@ for (const key of p.legacyChapters)
 
 <Layout {...p}>
   <div class="progress"></div>
-  <div class="hero book">
-    <div class="wrap">
-      <div class="water" aria-hidden="true">
-        资源中心
-      </div>
-      <div class="terminal">
-        <em>~</em>/resources/{p.category}/{p.id}
-      </div>
-      <a class="tag" href={base + 'resources/'}>
-        资源中心
-      </a>
-      <h1>{p.title}</h1>
-      <p>{p.summary}</p>
-    </div>
+  <div class="wrap book">
+    <a class="return" href={base + 'resources/'}>← 返回资源中心</a>
+    <span>{p.category} · {chapters.length} 章</span>
+    <h1>{p.title}</h1>
   </div>
-  <a class="wrap return" href={base + 'resources/'}>
-    ←　返回资源中心
-  </a>
   <div
     class="wrap reader"
     data-id={p.id}
@@ -74,16 +60,11 @@ for (const key of p.legacyChapters)
           <a class="resume" hidden>
             继续上次阅读
           </a>
-          <div class="meta">
-            <span>{p.category}</span>
-            <span>{chapters.length} 章</span>
-          </div>
-          <Cover {...p.cover} />
-          <div class="chapters">
-            {chapters.map((h) => (
-              <a href={'#' + h.slug}>{h.text}</a>
-            ))}
-          </div>
+          {chapters.length > 0 && (
+            <Button variant="primary" href={'#' + chapters[0].slug}>
+              开始阅读 · {chapters[0].text}
+            </Button>
+          )}
           {p.downloads.length > 0 && (
             <div class="files">
               <h3>附件</h3>
@@ -100,7 +81,7 @@ for (const key of p.legacyChapters)
         </div>
         <div class="pager" hidden>
           <a>← 上一章</a>
-          <a href="#intro">目录</a>
+          <a href="#intro">介绍</a>
           <a>下一章 →</a>
         </div>
       </div>

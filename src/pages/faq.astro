@@ -12,7 +12,7 @@ import { groups } from '../lib/campus'
   </PageHero>
   <div class="wrap faq">
     {groups.map(({ title, items }) => (
-      <section data-enter>
+      <section>
         <h2>{title}</h2>
         <div>
           {items.map(({ id, question, answer, link, path }) => (

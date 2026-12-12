@@ -4,7 +4,6 @@ import Layout from '../components/Layout.astro'
 import Landscape from '../components/Landscape.astro'
 import Story from '../components/Story.astro'
 import Particles from '../components/Particles.astro'
-import Marquee from '../components/Marquee.astro'
 import Rise from '../components/Rise.astro'
 import Publishing from '../components/Publishing.astro'
 import { base, categories, categoryId, posts, files } from '../lib/catalog'
@@ -73,6 +72,16 @@ const services = [
             <br />
             在这里找路线、读笔记、下载课件。
           </p>
+          <div class="quick-links" role="group" aria-label="常用入口">
+            <Button variant="primary" href={base + 'campus/'}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d={services[0][3]} />
+              </svg>
+              校园地图
+            </Button>
+            <Button variant="secondary" href={base + 'campus/#arrival'}>报到路线</Button>
+            <Button variant="secondary" href={base + 'resources/'}>学习资料</Button>
+          </div>
         </div>
         <Particles />
       </div>
@@ -81,14 +90,13 @@ const services = [
         <span>向下浏览 ↓</span>
       </div>
     </section>
-    <Marquee />
     <div class="wrap">
       {[
         ['初到黄科大', 'ARRIVAL', [1, 3]],
         ['在校园里', 'CAMPUS', [0, 2]],
         ['从复习到实践', 'STUDY', [4, 5]],
       ].map(([name, label, ids], index) => (
-        <section class="scene" data-enter>
+        <section class="scene">
           <div class="plate" aria-hidden="true">
             {index === 0 ? (
               <Landscape />
@@ -148,7 +156,7 @@ const services = [
         </section>
       ))}
       <Publishing />
-      <section class="author-banner" data-enter>
+      <section class="author-banner">
         <div>
           <a class="tag" href={base + 'about/'}>
             关于我 ↗
@@ -171,6 +179,21 @@ const services = [
   </Story>
 </Layout>
 <style>
+  .quick-links {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+    font-size: var(--text-ui);
+  }
+  @media (max-width: 480px) {
+    .quick-links :global(.btn) {
+      --inset: 0;
+      flex: 1;
+    }
+    .quick-links :global(.btn-primary) {
+      flex: 1.25;
+    }
+  }
   .author-banner {
     position: relative;
     display: grid;

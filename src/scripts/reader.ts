@@ -45,6 +45,9 @@ for (const child of [...body.childNodes]) {
   }
   pages.at(-1)!.append(child)
 }
+// Keep downloads below the introduction in both reading modes.
+const files = intro.querySelector('.files')
+if (files) intro.append(files)
 const mode = el('#mode'),
   bookmark = el('.bookmark'),
   pager = el('.pager')
@@ -136,7 +139,7 @@ function progress() {
   const height = document.documentElement.scrollHeight - innerHeight
   el('.progress').style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
   if (!book) {
-    const top = mobile.matches ? 205 : 165
+    const top = mobile.matches ? 225 : 165
     const bottom = height > 0 && scrollY >= height - 1
     // A short chapter near the end cannot always scroll to the reading line.
     if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return

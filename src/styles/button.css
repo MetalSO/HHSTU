@@ -1,12 +1,12 @@
 .btn {
-  --height: 40px;
-  --inset: 16px;
+  --height: var(--control);
+  --inset: var(--space-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
   gap: 6px;
-  min-height: var(--height);
+  min-height: max(var(--height), var(--touch-min, 0px));
   padding: 4px var(--inset);
   border: 1px solid transparent;
   border-radius: 999px;
@@ -21,7 +21,7 @@
 .btn-sm {
   --height: 34px;
   --inset: 11px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .btn-lg {
   --height: 46px;
@@ -52,7 +52,7 @@
 }
 .btn-icon {
   --inset: 0px;
-  width: var(--height);
+  width: max(var(--height), var(--touch-min, 0px));
   flex-shrink: 0;
   font-size: 20px;
   line-height: 1;

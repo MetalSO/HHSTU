@@ -156,10 +156,10 @@ body:has(.shelf) {
 }
 @media (max-width: 800px) {
   body:has(.shelf) .hero .wrap {
-    padding: 96px 0 32px;
+    padding: 112px 0 32px;
   }
   body:has(.shelf) .total {
-    top: 96px;
+    top: 112px;
   }
   body:has(.shelf) .hero h1 {
     font-size: min(9vw, 46px);
@@ -199,7 +199,7 @@ body:has(.shelf) {
   }
   .controls select {
     width: 120px;
-    height: 36px;
+    height: var(--touch);
     margin: 0;
   }
 }
@@ -217,35 +217,13 @@ body:has(.shelf) {
     clip-path: inset(0);
   }
 }
-@keyframes drift {
-  to {
-    transform: translate(6%, 4%) scale(1.1);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   body:has(.shelf) {
-    .hero {
-      isolation: isolate;
-    }
-    .hero::after {
-      content: '';
-      position: absolute;
-      inset: -15%;
-      z-index: -1;
-      background: radial-gradient(ellipse 28% 64% at 55% 50%, var(--tint), transparent);
-      animation: drift 7s ease-in-out infinite alternate;
-    }
-    .hero h1,
-    .hero p,
-    .controls,
-    .card {
+    .hero h1, .hero p {
       animation: rise 0.55s ease-out backwards;
     }
     .hero p {
       animation-delay: 0.1s;
-    }
-    .controls {
-      animation-delay: 0.16s;
     }
     .hero i::after {
       animation: draw 0.68s 0.35s ease-out backwards;
@@ -255,13 +233,6 @@ body:has(.shelf) {
         background 0.25s,
         transform 0.3s,
         border-color 0.25s;
-    }
-    @supports (animation-timeline: view()) {
-      .artwork .cover {
-        animation: rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 45%;
-      }
     }
   }
 }

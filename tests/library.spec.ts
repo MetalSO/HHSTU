@@ -216,7 +216,7 @@ test('about links and page headers', async ({ page }) => {
 
 test('homepage navigation fits and theme follows users across pages', async ({ page }) => {
   await page.goto('./')
-  for (const width of [320, 375, 401, 601, 768, 801, 981, 1101, 1440]) {
+  for (const width of [320, 375, 401, 460, 461, 501, 601, 768, 801, 981, 1101, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await page.locator('nav').evaluate(async nav => {
       await Promise.all(nav.getAnimations().map(animation => animation.finished))
@@ -225,7 +225,7 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     const box = (await tabs.boundingBox())!
     const search = (await page.locator('#search').boundingBox())!
     const theme = (await page.locator('#theme').boundingBox())!
-    if (width <= 400) {
+    if (width <= 600) {
       expect(Math.max(search.y + search.height, theme.y + theme.height)).toBeLessThanOrEqual(box.y)
     } else {
       expect(search.x + search.width).toBeLessThanOrEqual(box.x)
@@ -236,7 +236,7 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
   }
   await expect(page.locator('.scene .landscape')).toBeVisible()
   await expect(page.locator('.logo img')).toHaveAttribute('src', /cat\.png$/)
-  await expect(page.locator('.hero a')).toHaveCount(0)
+  await expect(page.locator('.hero a')).toHaveText(['校园地图', '报到路线', '学习资料'])
   await expect(page.locator('.scene')).toHaveCount(3)
   await page.getByRole('button', { name: '切换粒子形态' }).click()
   await expect(page.locator('.object')).toContainText('翻开的书')
@@ -288,4 +288,22 @@ test('paginate articles and files together, reset on filtering', async ({ page }
   await page.getByLabel('筛选资源').fill('pptx')
   await expect(page.locator('.pagination p')).toContainText('第 1 页 / 共 1 页')
   await expect(page.locator('.file-row:visible')).toHaveCount(1)
+})
+
+test('mobile shortcuts, map controls and reading introduction fit the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  const shortcuts = page.locator('.quick-links a')
+  await expect(shortcuts).toHaveCount(3)
+  for (const link of await shortcuts.all()) await expect(link).toBeInViewport({ ratio: 1 })
+  await shortcuts.nth(1).click()
+  await expect(page.locator('.arrival img')).toBeVisible()
+  for (const control of await page.locator('.tabs a, .arrival .zoom button').all())
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await page.goto('read/final-review/')
+  await expect(page.locator('#intro p').first()).toBeInViewport()
+  await page.locator('#intro .btn').click()
+  await expect(page.locator('#exam')).toBeInViewport()
+  for (const button of await page.locator('.tools button').all())
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
 })

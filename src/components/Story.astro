@@ -305,12 +305,10 @@ import Entrance from './Entrance.astro'
     position: relative;
     width: 50%;
     padding-right: 44px;
-    --shift: -46px;
   }
   .chronology > div:nth-child(even) {
     margin-left: auto;
     padding: 0 0 0 44px;
-    --shift: 46px;
   }
   .chronology > div:before {
     content: '';
@@ -356,7 +354,7 @@ import Entrance from './Entrance.astro'
   @media (prefers-reduced-motion: no-preference) {
     .orbit:before,
     .orbit:after {
-      animation: revolve 18s linear infinite;
+      animation: revolve 24s linear 1;
     }
     .orbit:before {
       animation-direction: reverse;
@@ -409,7 +407,6 @@ import Entrance from './Entrance.astro'
     .chronology > div:nth-child(n) {
       width: 100%;
       padding: 0 0 24px 30px;
-      --shift: 0px;
     }
     .chronology > div:nth-child(n):before {
       left: 0;
@@ -441,12 +438,6 @@ import Entrance from './Entrance.astro'
     }
     .story :is(.opening, .chronology a, .outro, .shortcut):hover::after {
       opacity: 1;
-    }
-    .story .scene.shown .shortcut {
-      animation: arrive 0.75s 0.15s backwards;
-    }
-    .story .scene.shown .shortcut:last-child {
-      animation-delay: 0.26s;
     }
   }
   @media (prefers-reduced-motion: reduce) {

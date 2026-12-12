@@ -9,20 +9,20 @@ import PageHero from '../components/PageHero.astro'
     想分享笔记、纠正路线或反馈网站问题？可以通过以下渠道联系我。
   </PageHero>
   <div class="wrap">
-    <div class="section-heading" data-enter><h2>联系渠道</h2><span>HHSTU / MetalSO</span></div>
+    <div class="section-heading"><h2>联系渠道</h2><span>HHSTU / MetalSO</span></div>
     <section class="entries" aria-label="联系渠道">
-      <a href="mailto:oweo0@qq.com" data-enter>
+      <a href="mailto:oweo0@qq.com">
         <small>01 / 邮箱</small>
         <div><h3>oweo0@qq.com</h3><p>疑问与建议、课程资料分享，或需要私下沟通的内容。</p></div>
         <strong>写邮件 ↗</strong>
       </a>
-      <a href="https://github.com/MetalSO" data-enter>
+      <a href="https://github.com/MetalSO">
         <small>02 / GitHub</small>
         <div><h3>@MetalSO</h3><p>访问作者 GitHub 主页，查看开源项目和近期更新。</p></div>
         <strong>查看主页 ↗</strong>
       </a>
     </section>
-    <aside class="invite" data-enter>
+    <aside class="invite">
       <div><h2>反馈网站问题</h2><p>请附上页面链接、操作步骤和遇到的问题。公开提交前，记得遮住截图里的个人信息。</p></div>
       <Button variant="primary" size="lg" href="https://github.com/MetalSO/HHSTU-INF/issues">查看 Issues ↗</Button>
     </aside>
@@ -37,7 +37,6 @@ import PageHero from '../components/PageHero.astro'
   }
   @media (prefers-reduced-motion: no-preference) {
     .entries a { transition: color .3s, border-color .3s; }
-    .entries a + a { --delay: .09s; }
     .entries strong { transition: transform .3s; }
     .entries a:is(:hover, :focus-visible) strong { transform: translate(3px, -3px); }
   }

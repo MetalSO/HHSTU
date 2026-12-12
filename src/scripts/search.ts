@@ -215,7 +215,15 @@ async function search(field: HTMLInputElement) {
   }
   if (hits.length > 30) results.append('仅显示前 30 条全文结果，请缩小搜索范围。')
   if (warning) results.append(warning)
-  if (!results.childElementCount && !failed) results.append('没有匹配的资源')
+  if (!results.childElementCount && !failed) {
+    const message = document.createElement('p')
+    message.className = 'empty'
+    const cat = new Image(56, 56)
+    cat.alt = ''
+    cat.src = base + 'cat.png'
+    message.append(cat, '没有匹配的资源。试试更短的关键词。')
+    results.append(message)
+  }
 }
 function setFiltering(busy: boolean) {
   for (const area of [el('.grid'), el('.attachments'), el('.pagination')]) {

@@ -1,12 +1,12 @@
 ---
-import { posts } from '../lib/catalog'
+import { base, posts } from '../lib/catalog'
 import '../styles/choice.css'
 const topics = [...new Set(posts.map((p) => p.category))]
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' })
 ---
 
 <section id="articles" aria-labelledby="articles-title">
-  <div data-enter>
+  <div>
     <h2 id="articles-title">文章</h2>
     <p>按主题浏览已发布的文章，或搜索你感兴趣的内容。</p>
   </div>
@@ -18,13 +18,12 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
       ))}
     </select>
     <input type="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签" />
-    <button>搜索</button>
+    <button type="submit">搜索</button>
   </form>
   <div class="article-list">
     {posts.map((p) => (
       <div
         class="entry"
-        data-enter
         data-category={p.category}
         data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}
       >
@@ -53,7 +52,8 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
       </div>
     ))}
   </div>
-  <p role="status" hidden>
+  <p role="status" class="empty" hidden>
+    <img src={base + 'cat.png'} width="56" height="56" alt="" />
     没有匹配的文章。<button type="button">查看全部文章</button>
   </p>
 </section>
@@ -216,6 +216,11 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   .actions button:hover,
   [role='status'] button {
     color: var(--accent);
+  }
+  .actions :is(a, button), [role='status'] button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
   }
   .actions span {
     display: inline-block;
