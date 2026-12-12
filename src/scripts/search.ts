@@ -181,7 +181,20 @@ async function search(field: HTMLInputElement) {
     el('.attachments').hidden = !el('.file-row:not([hidden])')
     const count = cards.filter((c) => !c.hidden).length
     el('.empty').hidden = count > 0
-    el('output').textContent = count + ' 项' + (warning ? ' · ' + warning : '')
+    el('.listing .tag').textContent =
+      [active.dataset.tag, tag].filter(Boolean).join(' / ') || (q ? '搜索结果' : '全部资源')
+    el('.stats').textContent = '共 ' + cards.length + ' 项 · 显示 ' + count + ' 项'
+    const output = el('output')
+    output.textContent =
+      warning || String(count).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      output.animate(
+        [
+          { transform: 'translateY(5px)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        260,
+      )
     return
   }
   results.setAttribute('aria-busy', 'false')
@@ -229,6 +242,7 @@ function bind(field: HTMLInputElement) {
 }
 bind(input)
 if (query) {
+  el('.controls').hidden = false
   el('.query').hidden = false
   el('.categories').hidden = false
   el('#reset').onclick = () => {

@@ -1,0 +1,311 @@
+body:has(.shelf) {
+  --tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  .hero .wrap {
+    padding-top: 114px;
+    padding-bottom: 48px;
+  }
+  .terminal {
+    margin-bottom: 34px;
+  }
+  .total {
+    position: absolute;
+    right: 0;
+    top: 114px;
+    font: 12px monospace;
+  }
+  .water {
+    opacity: 0.55;
+  }
+  .hero i {
+    position: relative;
+    font-style: normal;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .hero i::after {
+    content: '';
+    position: absolute;
+    inset: 94% -3% auto;
+    height: 0.22em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 12 Q75 0 210 6 T298 4' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E")
+      center/100% 100% no-repeat;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+  }
+}
+.shelf {
+  padding-top: 32px;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 24px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.controls select,
+.controls .query {
+  width: 100%;
+  margin-top: 8px;
+  background: var(--paper);
+  color: var(--fg);
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 400;
+}
+.controls select {
+  cursor: pointer;
+}
+.controls .query:focus-within {
+  border-color: var(--accent);
+}
+.controls output {
+  font: 12px monospace;
+  color: var(--muted);
+  white-space: normal;
+  max-width: 45%;
+}
+.categories a {
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+}
+.categories span {
+  opacity: 0.75;
+  margin-left: 4px;
+}
+.categories a:hover,
+.tags button:hover {
+  border-color: var(--accent);
+}
+.listing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding: 36px 0 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.shelf .card {
+  border-radius: 20px;
+  color: var(--fg);
+}
+.shelf .info {
+  grid-template-rows: auto auto 1fr auto;
+  padding: 24px;
+  align-items: center;
+}
+.shelf .info small {
+  position: static;
+  grid-column: 1/-1;
+  padding: 0;
+  margin-bottom: 10px;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+.info small::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.shelf .info h2 {
+  font-size: 23px;
+  line-height: 1.35;
+}
+.shelf .info p {
+  margin: 12px 0 18px;
+}
+.read-action {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--fg);
+  color: var(--paper);
+  padding: 6px 6px 6px 18px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.read-action b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  color: inherit;
+  font-size: 17px;
+}
+.card:is(:hover, :focus-visible) .read-action {
+  background: var(--accent);
+}
+.card:is(:hover, :focus-visible) b {
+  transform: rotate(45deg);
+}
+@media (min-width: 801px) {
+  body:has(.shelf) nav {
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--paper) 65%, transparent);
+  }
+  body:has(.shelf) .active::after {
+    width: 16px;
+    height: 2px;
+    left: calc(50% - 8px);
+    border-radius: 2px;
+    box-shadow: 0 1px 8px currentColor;
+  }
+  .grid .card:nth-child(1 of :not([hidden])) {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 60% 40%;
+    align-items: center;
+    border-radius: 24px;
+    .artwork {
+      height: 100%;
+      display: grid;
+      align-items: center;
+      padding: clamp(18px, 2vw, 28px);
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(var(--line) 1px, transparent 1px) 0 0/22px 22px,
+        radial-gradient(ellipse at 40% 100%, var(--tint), transparent 75%);
+    }
+    .cover {
+      border-radius: 12px;
+      box-shadow: 0 12px 32px var(--tint);
+    }
+    .info h2 {
+      font-size: clamp(24px, 2.2vw, 32px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  body:has(.shelf) .hero .wrap {
+    padding: 96px 0 32px;
+  }
+  body:has(.shelf) .total {
+    top: 96px;
+  }
+  body:has(.shelf) .hero h1 {
+    font-size: min(9vw, 46px);
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: 10px;
+  }
+  .controls .query,
+  .controls select {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .controls .query span {
+    display: none;
+  }
+  .shelf .info {
+    padding: 18px;
+  }
+  .shelf .info h2 {
+    font-size: 20px;
+  }
+  .listing {
+    padding: 24px 0;
+  }
+}
+@media (max-width: 480px) {
+  .tags button {
+    padding-inline: 8px;
+  }
+  .controls {
+    grid-template-columns: 1fr;
+  }
+  .controls label:has(select) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .controls select {
+    width: 120px;
+    height: 36px;
+    margin: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(6%, 4%) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.shelf) {
+    .hero {
+      isolation: isolate;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: -15%;
+      z-index: -1;
+      background: radial-gradient(ellipse 28% 64% at 55% 50%, var(--tint), transparent);
+      animation: drift 7s ease-in-out infinite alternate;
+    }
+    .hero h1,
+    .hero p,
+    .controls,
+    .card {
+      animation: rise 0.55s ease-out backwards;
+    }
+    .hero p {
+      animation-delay: 0.1s;
+    }
+    .controls {
+      animation-delay: 0.16s;
+    }
+    .hero i::after {
+      animation: draw 0.68s 0.35s ease-out backwards;
+    }
+    .read-action,
+    .read-action b,
+    .filters > * {
+      transition:
+        background 0.25s,
+        transform 0.3s,
+        border-color 0.25s;
+    }
+    @supports (animation-timeline: view()) {
+      .artwork .cover {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+  }
+}

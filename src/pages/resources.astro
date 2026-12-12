@@ -4,6 +4,8 @@ import { render } from 'astro:content'
 import { posts, files, categories, categoryId } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
 import Cover from '../components/Cover.astro'
+import '../styles/resources.css'
+const resources = [...posts, ...files]
 const library = await Promise.all(
   posts.map(async (p) => {
     const { headings } = await render(p.entry)
@@ -22,26 +24,45 @@ const library = await Promise.all(
 
 <Layout>
   <PageHero path="resources" label="资源中心" title="课程资料与" accent="技术文章">
-    {posts.length} 篇文章　/　{library.reduce((sum, p) => sum + p.chapters.length - 1, 0)} 个章节　/　
-    {files.length} 份附件
+    <span class="total">{resources.length} 项资源</span>
+    浏览 {posts.length} 篇文章，按章节阅读，或直接下载 {files.length} 份课程附件。
   </PageHero>
   <div class="wrap shelf">
-    <div class="query" hidden>
-      <span aria-hidden="true">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-          fill="none"
-        >
-          <circle cx="10" cy="10" r="7" />
-          <path d="m15 15 6 6" />
-        </svg>
-      </span>
-      <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="筛选资源" />
-      <output aria-live="polite" />
+    <div class="controls" hidden>
+      <div>
+        <label for="resource-query">搜索文章与附件</label>
+        <div class="query" hidden>
+          <span aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+          </span>
+          <input
+            id="resource-query"
+            type="search"
+            placeholder="搜索文章、正文或附件名…"
+            aria-label="筛选资源"
+          />
+          <output aria-live="polite" />
+        </div>
+      </div>
+      <label>
+        文章排序
+        <select id="sort">
+          <option value="default">默认顺序</option>
+          <option value="new">最新发布</option>
+          <option value="old">最早发布</option>
+          <option value="title">按标题排序</option>
+        </select>
+      </label>
     </div>
     <div class="filters categories" role="group" aria-label="资源分类" hidden>
       {['', ...categories].map((category) => (
@@ -50,7 +71,8 @@ const library = await Promise.all(
           data-tag={category}
           href={'#' + encodeURIComponent(categoryId(category))}
         >
-          {category || '全部分类'}
+          {category || '全部分类'}{' '}
+          <span>{resources.filter((r) => !category || r.category === category).length}</span>
         </a>
       ))}
     </div>
@@ -75,16 +97,24 @@ const library = await Promise.all(
       <div></div>
       <button title="同时清除阅读位置，保留书签和阅读偏好">清除历史</button>
     </details>
+    <div class="listing">
+      <span class="tag">全部资源</span>
+      <span class="stats">共 {resources.length} 项</span>
+    </div>
     <div class="grid">
       {posts.map((p) => (
         <a class="card" data-category={p.category} data-tags={JSON.stringify(p.tags)} href={p.url}>
-          <Cover {...p.cover} />
-          <small>{p.category}</small>
+          <div class="artwork">
+            <Cover {...p.cover} />
+          </div>
           <div class="info">
+            <small>{p.category}</small>
             <h2>{p.title}</h2>
             <p>{p.summary}</p>
             <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
-            <b>↗</b>
+            <span class="read-action" aria-hidden="true">
+              阅读文章 <b>↗</b>
+            </span>
           </div>
         </a>
       ))}
