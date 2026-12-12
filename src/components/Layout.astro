@@ -22,6 +22,7 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={summary ?? 'HHSTU 课程资料、复习笔记与技术文章'} />
+    <link rel="icon" type="image/png" href={base + 'favicon.png'} />
     <link rel="alternate" type="application/rss+xml" title="HHSTU" href={base + 'rss.xml'} />
     <script is:inline>
       try {
@@ -34,8 +35,9 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     <header>
       <nav>
         <div class="start">
-          <a class="logo" href={base}>
-            HHSTU
+          <a class="logo" href={base} aria-label="HHSTU 首页">
+            <img src={base + 'cat.png'} width="34" height="34" alt="" />
+            <span>HHSTU</span>
           </a>
           <button id="search" hidden aria-haspopup="dialog" aria-keyshortcuts="K" aria-label="搜索文章">
             <svg
