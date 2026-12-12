@@ -26,7 +26,7 @@ import { maps, stations } from '../lib/campus'
         </filter>
       </defs>
     </svg>
-    <div class="choices" role="group" aria-label="选择地图">
+    <div class="choices" role="group" aria-label="选择地图" data-enter>
       {maps.map(({ id, title }, index) => (
         <label>
           <input type="radio" name="map" value={id} checked={index === 0} />
@@ -142,6 +142,7 @@ import { maps, stations } from '../lib/campus'
     width: fit-content;
   }
   label {
+    font-weight: 600;
     position: relative;
     padding: 8px 22px;
     border-radius: 20px;
@@ -176,6 +177,10 @@ import { maps, stations } from '../lib/campus'
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    section {
+      --lift: 12px;
+      animation: arrive 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
     .choices label {
       transition: background-color 180ms, color 180ms, box-shadow 180ms, transform 180ms ease-out;
     }

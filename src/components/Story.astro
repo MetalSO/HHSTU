@@ -1,18 +1,11 @@
+---
+import Entrance from './Entrance.astro'
+---
+<Entrance />
 <div class="story">
   <slot />
 </div>
 <script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add('shown')
-          observer.unobserve(entry.target)
-        }
-    },
-    { rootMargin: '0px 0px -6%' },
-  )
-  document.querySelectorAll('[data-enter]').forEach((el) => observer.observe(el))
   if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
     document
       .querySelectorAll<HTMLElement>('.opening,.chronology a,.outro,.shortcut')
@@ -360,23 +353,7 @@
       transform: rotate(360deg);
     }
   }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translate(var(--shift, 0px), 32px);
-    }
-  }
   @media (prefers-reduced-motion: no-preference) {
-    .story .intro > div:first-child > *,
-    .story .shown:not(.rise) {
-      animation: arrive 0.88s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-    }
-    .story .intro h1 {
-      animation-delay: 0.09s !important;
-    }
-    .story .intro p {
-      animation-delay: 0.18s !important;
-    }
     .orbit:before,
     .orbit:after {
       animation: revolve 18s linear infinite;

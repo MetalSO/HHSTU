@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="inside" x2=".2" y2="1">
+      <stop stop-color="#101f25"/><stop offset=".45" stop-color="#334a50"/><stop offset="1" stop-color="#8ca5a6"/>
+    </linearGradient>
+    <linearGradient id="crown" x2="1" y2=".45">
+      <stop stop-color="#24383b"/><stop offset=".22" stop-color="#839697"/><stop offset=".43" stop-color="#e1ebe8"/><stop offset=".69" stop-color="#a6bcbc"/><stop offset=".94" stop-color="#3c5657"/><stop offset="1" stop-color="#e1f7ef"/>
+    </linearGradient>
+    <linearGradient id="base" x2="1" y2=".25">
+      <stop stop-color="#102d32"/><stop offset=".36" stop-color="#364d55"/><stop offset=".61" stop-color="#92a8aa"/><stop offset=".85" stop-color="#283f46"/><stop offset="1" stop-color="#0b1c24"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1=".85" x2=".93" y2="0">
+      <stop stop-color="#254248"/><stop offset=".18" stop-color="#738e92"/><stop offset=".41" stop-color="#dbece8"/><stop offset=".67" stop-color="#8fb5ac"/><stop offset=".86" stop-color="#d6f1e8"/><stop offset="1" stop-color="#65918d"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="1" x2=".8" y2=".06">
+      <stop stop-color="#34494e"/><stop offset=".25" stop-color="#607c83"/><stop offset=".53" stop-color="#a2b9bc"/><stop offset=".8" stop-color="#e7f3f0"/><stop offset="1" stop-color="#789897"/>
+    </linearGradient>
+    <filter id="brush" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".16 .85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+      <feBlend in2="SourceGraphic" mode="soft-light"/>
+    </filter>
+    <radialGradient id="shade"><stop stop-color="#0e342e" stop-opacity=".33"/><stop offset="1" stop-color="#0e342e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="277" cy="326" rx="274" ry="17" fill="url(#shade)"/>
+  <g stroke-linejoin="round" stroke-width="1.5" filter="url(#brush)">
+    <path d="M182 269Q106 168 74 75C51 13 109 16 185 66Q186 151 253 214Z" fill="url(#inside)" stroke="#526665"/>
+    <path d="M70 61C62 13 117 49 152 69L302 161L455 123Q234 2 143 18C91 26 64 27 70 61Z" fill="url(#crown)" stroke="#99acb2"/>
+    <path d="M70 55Q71 19 154 71L302 161" fill="none" stroke="#f2ffff"/>
+    <path d="M133 314L302 281C438 267 497 236 465 200L510 212Q523 320 440 319Z" fill="url(#base)" stroke="#42575f"/>
+    <path d="M295 163L514 68Q590 34 565 96L505 277C536 189 388 185 286 192Z" fill="url(#wing)" stroke="#64897f"/>
+    <path d="M286 192C400 183 528 192 508 264" fill="none" stroke="#effff9"/>
+    <path d="M16 326C165 198 178 215 285 185L301 163L287 193Q245 220 183 328Z" fill="url(#tail)" stroke="#536970"/>
+    <path d="M18 324Q97 256 155 227Q198 205 285 186L299 165" fill="none" stroke="#e0efed"/>
+    <path d="M16 326L183 328L182 331L16 329Z" fill="#30484c" stroke="#30484c"/>
+  </g>
+</svg>

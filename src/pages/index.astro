@@ -148,15 +148,110 @@ const services = [
         </section>
       ))}
       <Publishing calendar />
-      <section class="outro" data-enter>
+      <section class="author-banner" data-enter>
         <div>
-          <small>CONTACT / 联系方式</small>
-          <h2>有资料想分享？</h2>
+          <a class="tag" href={base + 'about/'}>
+            关于我 ↗
+          </a>
+          <h2>
+            我是 MetalSO，
+            <br />
+            <Rise text="一起聊聊。" />
+          </h2>
+          <p>
+            我在黄科大读网络空间安全专业，也在这里分享学习笔记和校园指南。想补充资料或交流项目，欢迎联系我。
+          </p>
+          <Button variant="outline" size="lg" href={base + 'contact/'}>
+            联系我　↗
+          </Button>
         </div>
-        <Button variant="primary" size="lg" href={base + 'contact/'}>
-          联系 MetalSO ↗
-        </Button>
+        <img src={base + 'fold.svg'} loading="lazy" alt="" width="600" height="360" />
       </section>
     </div>
   </Story>
 </Layout>
+<style>
+  .author-banner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4%;
+    padding: clamp(32px, 4vw, 60px);
+    margin: clamp(36px, 4vw, 64px) auto;
+    border: 1px solid transparent;
+    border-radius: clamp(22px, 2vw, 34px);
+    background:
+      radial-gradient(
+          ellipse 47% 110% at 95% 0%,
+          color-mix(in srgb, var(--accent) 21%, var(--tint)),
+          var(--tint)
+        )
+        padding-box,
+      linear-gradient(145deg, var(--line) 55%, var(--accent) 76%, var(--line) 90%) border-box;
+  }
+  .author-banner::before,
+  .author-banner::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: solid var(--accent);
+    border-width: 1px 0 0 1px;
+    left: 16px;
+    top: 16px;
+  }
+  .author-banner::after {
+    inset: auto 16px 16px auto;
+    transform: rotate(180deg);
+  }
+  .author-banner img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 14px 14px #103a3314);
+  }
+  .author-banner p {
+    max-width: 30em;
+    margin-bottom: 28px;
+    font-size: 16px;
+  }
+  .author-banner .tag {
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted);
+    font: 14px monospace;
+  }
+  .author-banner .tag:hover {
+    color: var(--accent);
+  }
+  .author-banner :global(.btn) {
+    background: var(--paper);
+    border-color: var(--muted);
+  }
+  .author-banner :global(.btn:hover) {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  @media (max-width: 760px) {
+    .author-banner {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 36px 24px 24px;
+    }
+    .author-banner img {
+      max-width: 360px;
+      justify-self: center;
+    }
+    .author-banner h2 {
+      font-size: clamp(26px, 7.5vw, 40px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .author-banner img {
+      transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+    .author-banner:hover img {
+      transform: translateY(-6px) rotate(-2deg);
+    }
+  }
+</style>

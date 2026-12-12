@@ -1,4 +1,6 @@
 ---
+import Rise from './Rise.astro'
+import Entrance from './Entrance.astro'
 interface Props {
   path: string
   label: string
@@ -8,18 +10,33 @@ interface Props {
 const { path, label, title, accent } = Astro.props
 ---
 
-<div class="hero">
+{path !== 'resources' && <Entrance />}
+<div class:list={['hero', { 'guide-hero': path !== 'resources' }]}>
   <div class:list={['wrap', { illustrated: Astro.slots.has('art') }]}>
     <slot name="art"><div class="water" aria-hidden="true">{label}</div></slot>
     <div class="terminal"><em>~</em>/{path}</div>
     <div class="tag">{label}</div>
-    <h1>{title}<i>{accent}</i></h1>
+    <h1>{title}{path === 'resources' ? <i>{accent}</i> : <Rise text={accent} />}</h1>
     <p><slot /></p>
     <slot name="actions" />
   </div>
 </div>
 
 <style>
+  .guide-hero h1 {
+    font-size: clamp(44px, 4.8vw, 68px);
+    letter-spacing: -0.05em;
+    margin: 26px 0;
+  }
+  .guide-hero p {
+    font-size: clamp(16px, 1.4vw, 21px);
+    max-width: 29em;
+  }
+  @media (max-width: 760px) {
+    .guide-hero h1 {
+      font-size: clamp(40px, 11vw, 68px);
+    }
+  }
   .illustrated p {
     max-width: 47%;
   }

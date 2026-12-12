@@ -12,7 +12,7 @@ import { groups } from '../lib/campus'
   </PageHero>
   <div class="wrap faq">
     {groups.map(({ title, items }) => (
-      <section>
+      <section data-enter>
         <h2>{title}</h2>
         <div>
           {items.map(({ id, question, answer, link, path }) => (
@@ -58,7 +58,8 @@ import { groups } from '../lib/campus'
     margin-top: 36px;
   }
   h2 {
-    font-size: 19px;
+    font-size: clamp(21px, 2vw, 26px);
+    letter-spacing: -0.04em;
     margin: 16px 0 0;
   }
   section div {
@@ -71,6 +72,7 @@ import { groups } from '../lib/campus'
     border-top: 1px solid var(--line);
   }
   summary {
+    font-size: clamp(16px, 1.3vw, 18px);
     display: flex;
     gap: 12px;
     justify-content: space-between;
@@ -83,7 +85,19 @@ import { groups } from '../lib/campus'
     color: var(--accent);
   }
   details[open] summary::after {
-    content: '−';
+    transform: rotate(45deg);
+  }
+  summary:hover, details[open] summary {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary, summary::after {
+      transition: color .25s, transform .3s;
+    }
+    details[open] :is(p, a) {
+      --lift: 8px;
+      animation: arrive .38s ease-out backwards;
+    }
   }
   p {
     color: var(--muted);
