@@ -4,14 +4,17 @@ const pageSize = 12
 
 export function paginate(page = 1) {
   const items = [...document.querySelectorAll<HTMLElement>('.shelf [data-category]')]
-  const start = (page - 1) * pageSize
-  let count = 0
-  for (const item of items) {
-    const excluded = item.hasAttribute('data-excluded')
-    item.hidden = excluded || count < start || count >= start + pageSize
-    if (!excluded) count++
-  }
+  const matches = items.filter((item) => !item.hasAttribute('data-excluded'))
+  const count = matches.length
   const pages = Math.ceil(count / pageSize)
+  page = Number.isSafeInteger(page) ? Math.max(1, Math.min(page, pages)) : 1
+  const start = (page - 1) * pageSize
+  const visible = new Set(matches.slice(start, start + pageSize))
+  for (const item of items) item.hidden = !visible.has(item)
+  const url = new URL(location.href)
+  if (page > 1) url.searchParams.set('page', String(page))
+  else url.searchParams.delete('page')
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
   el('.grid').hidden = !el('.card:not([hidden])')
   el('.attachments').hidden = !el('.file-row:not([hidden])')
   el('.pagination').hidden = !count

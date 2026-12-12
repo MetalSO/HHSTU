@@ -21,6 +21,37 @@ export function list(key: string, fallback: string[] = []): string[] {
   return fallback
 }
 
+export function legacyKey(path?: string) {
+  return path
+    ? 'reader:' + document.body.dataset.base + path.split('/').map(encodeURIComponent).join('/')
+    : ''
+}
+export function chapterId(id: string, old: string[]) {
+  return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || '' : id
+}
+
+let dismiss: number
+export function warnStorage(message: string) {
+  let notice = document.querySelector<HTMLElement>('.storage-warning')
+  if (!notice) {
+    notice = document.createElement('div')
+    notice.className = 'storage-warning'
+    notice.setAttribute('role', 'status')
+    document.body.append(notice)
+  }
+  notice.textContent = message
+  clearTimeout(dismiss)
+  dismiss = window.setTimeout(() => notice.remove(), 4500)
+}
+
+export function saveSetting(key: string, value: string) {
+  if (save(key, value)) return true
+  warnStorage(
+    key.startsWith('reader:') && !key.endsWith(':mode') ? '阅读进度未能保存' : '设置仅本次有效',
+  )
+  return false
+}
+
 // Older versions kept an array. Per-chapter changes are atomic even on immediate navigation.
 export function bookmarks(key: string, ids: string[], fallback: string[] = []) {
   const previous = new Set(list(key, fallback))
@@ -34,8 +65,9 @@ export function bookmarks(key: string, ids: string[], fallback: string[] = []) {
 
 // Each visit gets its own key so navigating away never cancels a queued write.
 // Pruning removes only older keys, never a concurrent visit to the same article.
+export const resetKey = 'reader:history:reset'
 const visitPrefix = 'reader:visit:'
-export function recentIds(visit?: string): string[] {
+export function recentIds(valid: Set<string>, visit?: string): string[] {
   const seen = new Set<string>()
   try {
     if (visit) save(visitPrefix + (performance.timeOrigin + performance.now()) + ':' + visit, visit)
@@ -44,13 +76,13 @@ export function recentIds(visit?: string): string[] {
     visits.sort((a, b) => time(b) - time(a) || b.localeCompare(a))
     for (const key of visits) {
       const id = get(key)
-      if (id && seen.size < 10 && !seen.has(id)) seen.add(id)
+      if (valid.has(id) && seen.size < 10 && !seen.has(id)) seen.add(id)
       else if (visit) localStorage.removeItem(key)
     }
   } catch {}
   for (const id of list('recent')) {
     if (seen.size === 10) break
-    seen.add(id)
+    if (valid.has(id)) seen.add(id)
   }
   return [...seen]
 }
@@ -67,6 +99,7 @@ export function clearHistory() {
       }
     }
     localStorage.removeItem('recent')
+    localStorage.setItem(resetKey, String(Date.now()))
     return true
   } catch {
     return false

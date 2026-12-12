@@ -1,6 +1,6 @@
 import { bindFilters } from './filters'
 import { paginate } from './pagination'
-import { el, get, save } from './storage'
+import { el, get, saveSetting } from './storage'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
@@ -28,7 +28,7 @@ theme(get('theme') === 'dark')
 el('#theme').onclick = () => {
   const dark = !document.documentElement.classList.contains('dark')
   theme(dark)
-  save('theme', dark ? 'dark' : 'light')
+  saveSetting('theme', dark ? 'dark' : 'light')
 }
 function scroll() {
   el('header').classList.toggle('compact', scrollY > 35)
@@ -116,17 +116,26 @@ async function search(field: HTMLInputElement) {
   }
   const terms = tokens(q)
   if (terms) {
+    let timer: number
+    let expired = false
+    const deadline = new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => {
+        expired = true
+        reject(Error('Search timeout'))
+      }, 4000)
+    })
+    const bounded = <T>(work: Promise<T>) => Promise.race([work, deadline])
     try {
       const path = base + 'pagefind/pagefind.js'
-      const api = await import(/* @vite-ignore */ path)
+      const api = await bounded(import(/* @vite-ignore */ path))
       if (stale()) return
-      const { results }: { results: Result[] } = await api.search(terms)
+      const { results }: { results: Result[] } = await bounded(api.search(terms))
       // The resource grid needs every matching article. The dialog needs only 30 plus one.
       for (let i = 0; i < results.length; i += 6) {
         if (stale()) return
         const batch = await Promise.allSettled(
           results.slice(i, i + 6).map(async (r) => {
-            const h = (await r.data()).meta
+            const h = (await bounded(r.data())).meta
             if (!h || typeof h.text !== 'string') throw Error('Missing search metadata')
             return h
           }),
@@ -143,17 +152,23 @@ async function search(field: HTMLInputElement) {
           )
             hits.push(h)
         }
-        if (field === input && hits.length > 30) break
+        if (expired || (field === input && hits.length > 30)) break
       }
     } catch {
       failed = true
+    } finally {
+      clearTimeout(timer!)
     }
   }
   if (stale() || original !== field.value) return
   const warning = failed ? (hits.length ? '部分全文结果加载失败' : '全文索引不可用') : ''
   if (field === query) {
     setFiltering(false)
-    const active = tags.find((t) => t.hash === location.hash) || tags[0]
+    let category = ''
+    try {
+      category = decodeURIComponent(location.hash.slice(1))
+    } catch {}
+    const active = tags.find((t) => t.id === category) || tags[0]
     tags.forEach((t) => {
       if (t === active) t.setAttribute('aria-current', 'true')
       else t.removeAttribute('aria-current')
@@ -169,14 +184,14 @@ async function search(field: HTMLInputElement) {
       const excluded =
         (!!tag && !labels.includes(tag)) ||
         (!!active.dataset.tag && card.dataset.category !== active.dataset.tag) ||
-        (!hit && !matches(card.textContent + ' ' + labels.join(' '), q))
+        (!hit && !matches(card.dataset.search + ' ' + labels.join(' '), q))
       card.toggleAttribute('data-excluded', excluded)
       if (card.matches('.card')) {
         const path = card.getAttribute('href')!.split('#')[0]
         card.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
       }
     }
-    const count = paginate()
+    const count = paginate(Number(new URLSearchParams(location.search).get('page')))
     el('.empty').hidden = count > 0
     el('#reset').hidden = !q && !tag && !active.dataset.tag
     el('.listing .tag').textContent =

@@ -10,6 +10,7 @@ function reserve(id: string) {
 }
 export const files = records.map(({ id, category, file }) => {
   reserve(id)
+  category = category.trim()
   if (
     !/^[a-z][a-z0-9-]*$/.test(id) ||
     !category ||
@@ -48,7 +49,9 @@ export const posts = (await getCollection('library'))
   })
 export function categoryId(name: string) {
   if (!name) return 'all'
-  return /^(all$|search$|theme$|reset$|category-)|\s/.test(name)
+  return /^(all$|main$|sort$|clear-history$|resource-query$|campus-links$|search$|theme$|reset$|category-)|\s/.test(
+    name,
+  )
     ? 'category-' + encodeURIComponent(name)
     : name
 }

@@ -1,13 +1,7 @@
 ---
 import { posts, base } from '../lib/catalog'
 import Rise from './Rise.astro'
-const month = posts[0]?.date.slice(0, 7) ?? ''
-const [year, num] = month.split('-').map(Number)
-const days = Array.from(
-  { length: new Date(Date.UTC(year, num, 0)).getUTCDate() },
-  (_, i) => month + '-' + String(i + 1).padStart(2, '0'),
-)
-const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
+const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 ---
 
 {posts.length > 0 && (
@@ -31,33 +25,25 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
             <span>↗</span>
           </a>
         ))}
-        <p hidden>没有匹配的笔记，请尝试其他关键词。</p>
         <a class="all" href={base + 'resources/'}>
           全部资源 →
         </a>
       </div>
       <div class="dates" hidden>
-        <button class="reset" type="button" aria-label="显示全部文章">
-          {year} 年 {num} 月　·　全部
+        <select aria-label="发布月份" class="reset">
+          {months.map((month) => (
+            <option value={month}>{month.replace('-', ' 年 ')} 月</option>
+          ))}
+        </select>
+        <button class="reset" type="button">
+          显示全部文章
         </button>
         {Array.from('一二三四五六日').map((d) => (
           <span>{d}</span>
         ))}
-        {days.map((date, i) => {
-          const active = posts.some((p) => p.date === date)
-          return (
-            <button
-              type="button"
-              style={i === 0 ? 'grid-column-start:' + (offset + 1) : ''}
-              disabled={!active}
-              data-day={date}
-              aria-label={date}
-              aria-pressed="false"
-            >
-              {i + 1}
-            </button>
-          )
-        })}
+        {Array.from({ length: 31 }, (_, i) => (
+          <button type="button">{i + 1}</button>
+        ))}
       </div>
     </div>
   </section>
@@ -67,25 +53,30 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
     const controls = panel.querySelector<HTMLElement>('.dates')!
     controls.hidden = false
     const records = panel.querySelectorAll<HTMLElement>('.record')
-    function filter() {
-      const selected = controls.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset
-      let count = 0
-      for (const link of records) {
-        link.hidden = !!selected?.day && selected.day !== link.dataset.date
-        if (!link.hidden) count++
-      }
-      panel.querySelector('p')!.hidden = count > 0
+    const month = controls.querySelector('select')!
+    const days = [...controls.querySelectorAll<HTMLButtonElement>('button:not(.reset)')]
+    const dates = new Set([...records].map((record) => record.dataset.date))
+    function filter(day = '') {
+      for (const link of records) link.hidden = !!day && day !== link.dataset.date
+      for (const button of days) button.ariaPressed = String(button.dataset.day === day)
     }
-    controls.querySelectorAll('button').forEach(
-      (button) =>
-        (button.onclick = () => {
-          const clear = button.dataset.day && button.ariaPressed === 'true'
-          controls
-            .querySelectorAll('button[aria-pressed]')
-            .forEach((b) => b.setAttribute('aria-pressed', String(!clear && b === button)))
-          filter()
-        }),
-    )
+    function calendar() {
+      const first = new Date(month.value + '-01T00:00:00Z')
+      days[0].style.gridColumnStart = String(((first.getUTCDay() + 6) % 7) + 1)
+      first.setUTCMonth(first.getUTCMonth() + 1, 0)
+      days.forEach((button, i) => {
+        const date = month.value + '-' + String(i + 1).padStart(2, '0')
+        button.hidden = i >= first.getUTCDate()
+        button.disabled = !dates.has(date)
+        button.dataset.day = date
+        button.setAttribute('aria-label', date)
+        button.onclick = () => filter(button.ariaPressed === 'true' ? '' : date)
+      })
+      filter()
+    }
+    controls.querySelector<HTMLButtonElement>('button.reset')!.onclick = () => filter()
+    month.onchange = calendar
+    calendar()
   }
 </script>
 <style>
@@ -146,6 +137,13 @@ const offset = (new Date(month + '-01').getUTCDay() + 6) % 7
   .dates span {
     padding: 12px 0;
     color: var(--muted);
+  }
+  select.reset {
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 6px;
+    margin-bottom: 8px;
   }
   .reset {
     grid-column: 1/-1;

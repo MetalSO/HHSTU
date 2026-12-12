@@ -53,7 +53,9 @@ const services = [
   summary="黄河科技学院师生的校园生活指南与学习资源入口，提供校园地图、新生报到路线、常见问题和课程复习资料。"
 >
   <script is:inline define:vars={{ base, categories: categories.map(categoryId) }}>
-    if (['all', ...categories].some((name) => location.hash === '#' + encodeURIComponent(name))) {
+    let categoryHash = ''
+    try { categoryHash = decodeURIComponent(location.hash.slice(1)) } catch {}
+    if (['all', ...categories].includes(categoryHash)) {
       location.replace(base + 'resources/' + location.hash)
     }
   </script>

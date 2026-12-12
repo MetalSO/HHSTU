@@ -29,6 +29,7 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
   }
   const persist = () => {
     const url = new URL(location.href)
+    url.searchParams.delete('page')
     for (const [key, value] of Object.entries({
       q: query.value.trim(),
       tag,
@@ -67,6 +68,24 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
     persist()
     search(tag)
     query.focus()
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-tag]')) {
+    link.addEventListener('click', (event) => {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !new URLSearchParams(location.search).has('page')
+      )
+        return
+      event.preventDefault()
+      const url = new URL(link.href)
+      url.searchParams.delete('page')
+      history.pushState(null, '', url)
+      restore()
+      link.scrollIntoView()
+    })
   }
   addEventListener('popstate', restore)
   addEventListener('pageshow', (event) => {

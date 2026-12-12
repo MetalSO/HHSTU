@@ -1,7 +1,9 @@
-import { el, get, clearHistory, recentIds, bookmarks } from './storage'
+import { el, get, list, legacyKey, chapterId, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
   id: string
+  legacy?: string
+  legacyChapters: string[]
   title: string
   url: string
   chapters: { slug: string; text: string }[]
@@ -9,6 +11,8 @@ type Entry = {
 const saved = el('.saved')
 const recent = el('.recent')
 const library: Entry[] = JSON.parse(saved.dataset.library!)
+
+const published = new Set(library.map((entry) => entry.id))
 
 function link(entry: Entry, slug: string) {
   const chapter = entry.chapters.find((c) => c.slug === slug)
@@ -23,14 +27,19 @@ function refresh() {
     const ids = bookmarks(
       'reader:' + entry.id + ':marks',
       entry.chapters.map((c) => c.slug),
+      entry.legacy
+        ? list(legacyKey(entry.legacy) + ':marks').map((id) => chapterId(id, entry.legacyChapters))
+        : [],
     )
     return entry.chapters.filter((c) => ids.has(c.slug)).map((c) => link(entry, c.slug))
   })
   saved.querySelector('div')!.replaceChildren(...marks)
   saved.hidden = !marks.length
-  const history = recentIds().flatMap((id) => {
+  const history = recentIds(published).flatMap((id) => {
     const entry = library.find((p) => p.id === id)
-    return entry ? [link(entry, get('reader:' + id))] : []
+    if (!entry) return []
+    const last = get('reader:' + id) || (entry.legacy ? get(legacyKey(entry.legacy)) : '')
+    return [link(entry, chapterId(last, entry.legacyChapters))]
   })
   recent.querySelector('div')!.replaceChildren(...history)
   recent.hidden = !history.length

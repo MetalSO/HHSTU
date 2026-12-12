@@ -44,10 +44,11 @@ import { maps, stations } from '../lib/campus'
           active.checked = true
         }
         syncMap()
+        addEventListener('popstate', syncMap)
         addEventListener('hashchange', syncMap)
         addEventListener('pageshow', syncMap)
         for (const choice of choices) {
-          choice.onchange = () => history.replaceState(null, '', '#' + choice.value)
+          choice.onchange = () => history.pushState(null, '', '#' + choice.value)
         }
       }
     </script>

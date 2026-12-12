@@ -270,7 +270,7 @@ test('resource sort, filtering and pagination', async ({ page }) => {
 })
 
 test('paginate articles and files together, reset on filtering', async ({ page }) => {
-  await page.route('**/resources/', async route => {
+  await page.route(/\/resources\/(?:\?.*)?$/, async route => {
     const response = await route.fetch()
     const html = await response.text()
     const card = html.match(/<a class="card"[^>]*>[\s\S]*?<\/a>/)![0]
@@ -282,6 +282,11 @@ test('paginate articles and files together, reset on filtering', async ({ page }
   await expect(page.locator('.card:visible')).toHaveCount(1)
   await expect(page.locator('.file-row:visible')).toHaveCount(2)
   await expect(page.locator('.pagination .next')).toBeDisabled()
+  await expect(page).toHaveURL(/page=2/)
+  await page.reload()
+  await expect(page.locator('.pagination span')).toHaveText('2')
+  await page.goto('resources/?page=999')
+  await expect(page.locator('.pagination span')).toHaveText('2')
   await page.locator('.pagination .prev').click()
   await expect(page.locator('.card:visible')).toHaveCount(12)
   await page.locator('.pagination .next').click()
@@ -298,12 +303,13 @@ test('mobile shortcuts, map controls and reading introduction fit the first scre
   for (const link of await shortcuts.all()) await expect(link).toBeInViewport({ ratio: 1 })
   await shortcuts.nth(1).click()
   await expect(page.locator('.arrival img')).toBeVisible()
+  // Fractional offsets can report a 44px control as 43.999969px.
   for (const control of await page.locator('.tabs a, .arrival .zoom button').all())
-    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    expect(Number((await control.boundingBox())!.height.toFixed(3))).toBeGreaterThanOrEqual(44)
   await page.goto('read/final-review/')
   await expect(page.locator('#intro p').first()).toBeInViewport()
   await page.locator('#intro .btn').click()
   await expect(page.locator('#exam')).toBeInViewport()
   for (const button of await page.locator('.tools button').all())
-    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    expect(Number((await button.boundingBox())!.height.toFixed(3))).toBeGreaterThanOrEqual(44)
 })

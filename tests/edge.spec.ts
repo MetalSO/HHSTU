@@ -132,3 +132,108 @@ test('reject nested or reserved chapters and tokenize symbols', () => {
   expect(() => validate({ children: [heading('valid')] })).not.toThrow()
   for (const symbol of ['？', '🙂', 'λ']) expect(tokens(symbol, true)).toBeTruthy()
 })
+
+test('search timeout releases the list and preserves metadata matches', async ({ page }) => {
+  await page.route('**/pagefind/pagefind.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: 'export function search(){return new Promise(()=>{})}',
+    }),
+  )
+  await page.goto('resources/?q=AI')
+  await expect(page.locator('output')).toHaveText('全文索引不可用', { timeout: 9000 })
+  await expect(page.locator('.grid')).not.toHaveAttribute('inert', '')
+  await expect(page.locator('.card:visible')).toHaveCount(2)
+})
+
+test('encoded categories and decorative characters', async ({ page }) => {
+  await page.goto('resources/?page=-1#%e6%af%9b%e6%a6%82')
+  await expect(page.locator('.listing .tag')).toHaveText('毛概')
+  await expect(page.locator('.pagination span')).toHaveText('1')
+  await page.click('#reset')
+  for (const q of ['↗', 'KB']) {
+    await page.fill('#resource-query', q)
+    await expect(page.locator('.grid')).not.toHaveAttribute('inert', '')
+    await expect(page.locator('.empty')).toBeVisible()
+  }
+})
+
+test('legacy bookmarks and deleted visits are filtered before opening an article', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'reader:/HHSTU-INF/' + encodeURI('毛概/毛概期末复习.html') + ':marks',
+      '["s0","s999"]',
+    )
+    localStorage.setItem(
+      'recent',
+      JSON.stringify([...Array(10).keys()].map(String).concat('final-review')),
+    )
+  })
+  await page.goto('resources/')
+  await expect(page.locator('.saved a')).toHaveAttribute('href', /#exam$/)
+  await expect(page.locator('.recent a')).toHaveCount(1)
+  await page.goto('read/final-review/')
+  await expect(page.locator('.toc .marked')).toHaveAttribute('href', '#exam')
+})
+
+test('clear history pauses progress writes in existing readers', async ({ page, context }) => {
+  await page.goto('read/final-review/#exam')
+  const library = await context.newPage()
+  await library.goto('resources/')
+  await library.click('.recent summary')
+  await library.click('#clear-history')
+  await page.goto('read/final-review/#chapter-three')
+  await expect(page.locator('#chapter-three')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('reader:final-review'))).toBeNull()
+  await page.reload()
+  expect(await page.evaluate(() => localStorage.getItem('reader:final-review'))).toBe('chapter-three')
+})
+
+test('storage warning leaves narrow chapter visible', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw Error('quota')
+    }
+  })
+  await page.goto('read/agent-practice/#skills')
+  await expect(page.locator('.storage-warning')).toContainText('进度')
+  await expect(page.locator('.resume')).toBeHidden()
+  await page.click('.bookmark')
+  await expect(page.locator('.storage-warning')).toContainText('书签')
+  const toolbar = (await page.locator('.tools').boundingBox())!
+  expect((await page.locator('#skills').boundingBox())!.y).toBeGreaterThanOrEqual(
+    toolbar.y + toolbar.height,
+  )
+})
+
+test('map radio selections participate in history', async ({ page }) => {
+  await page.goto('campus/#arrival')
+  await page
+    .locator('.choices label')
+    .filter({ has: page.locator('[value=services]') })
+    .click()
+  await page.goBack()
+  await expect(page.locator('.choices :checked')).toHaveValue('arrival')
+})
+
+test('calendar supports leap February and resets day on month change', async ({ page }) => {
+  await page.route('**/HHSTU-INF/', async (route) => {
+    const response = await route.fetch()
+    const html = (await response.text())
+      .replace(
+        /<select aria-label="发布月份"[^>]*>/,
+        (tag) => tag + '<option value="2024-02">2024 年 02 月</option>',
+      )
+      .replace(/data-date="[^"]+"/, 'data-date="2024-02-29"')
+    await route.fulfill({ response, body: html })
+  })
+  await page.goto('./')
+  await page.selectOption('.dates select', '2024-02')
+  await expect(page.locator('.dates [data-day]:visible')).toHaveCount(29)
+  await page.click('[data-day="2024-02-29"]')
+  await expect(page.locator('.record:visible')).toHaveCount(1)
+  await page.selectOption('.dates select', { index: 1 })
+  await expect(page.locator('.record:visible')).toHaveCount(3)
+})

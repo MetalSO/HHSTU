@@ -1,20 +1,27 @@
-import { get, list, save, el, recentIds, bookmarks } from './storage'
+import {
+  get,
+  list,
+  save,
+  saveSetting,
+  warnStorage,
+  resetKey,
+  legacyKey,
+  chapterId,
+  el,
+  recentIds,
+  bookmarks,
+} from './storage'
 const root = el('.reader')
 const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a')]
 const ids = links.map((a) => a.hash.slice(1))
 const old = root.dataset.map!.split(',')
 const key = 'reader:' + root.dataset.id
-const legacy =
-  'reader:' +
-  document.body.dataset.base +
-  root.dataset.legacy?.split('/').map(encodeURIComponent).join('/')
-function translate(id: string) {
-  return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || 'intro' : id
-}
+const legacy = legacyKey(root.dataset.legacy)
+const translate = (id: string) => chapterId(id, old)
 const marksKey = key + ':marks'
 const pending = new Map<string, boolean>()
 function loadMarks() {
-  const marks = bookmarks(marksKey, ids, list(legacy + ':marks').map(translate))
+  const marks = bookmarks(marksKey, ids, legacy ? list(legacy + ':marks').map(translate) : [])
   for (const [id, marked] of pending) {
     if (marked) marks.add(id)
     else marks.delete(id)
@@ -22,16 +29,17 @@ function loadMarks() {
   return marks
 }
 let saved = loadMarks()
-if (saved.size && !list(marksKey).length && list(legacy + ':marks').length)
+if (legacy && saved.size && !list(marksKey).length && list(legacy + ':marks').length)
   save(marksKey, JSON.stringify([...saved]))
 const resume = el<HTMLAnchorElement>('.resume')
 function syncResume() {
-  const last = translate(get(key) || get(legacy))
+  const last = translate(get(key) || (legacy && get(legacy)))
   resume.hidden = !ids.includes(last)
   if (!resume.hidden) resume.href = '#' + last
 }
 syncResume()
-recentIds(root.dataset.id)
+const generation = get(resetKey)
+recentIds(new Set(root.dataset.published!.split(',')), root.dataset.id)
 const menu = el<HTMLDetailsElement>('aside details')
 const mobile = matchMedia('(max-width:800px)')
 const body = el('.body')
@@ -61,7 +69,12 @@ function renderMarks(i: number) {
   const marked = saved.has(ids[i])
   bookmark.setAttribute('aria-pressed', String(marked))
   bookmark.textContent = marked ? '已加书签' : '书签'
-  if (pending.has(ids[i])) bookmark.textContent += '（仅本次有效）'
+  if (pending.has(ids[i])) {
+    const hint = document.createElement('span')
+    hint.className = 'temporary'
+    hint.textContent = '（仅本次有效）'
+    bookmark.append(hint)
+  }
 }
 function syncStorage() {
   saved = loadMarks()
@@ -72,7 +85,7 @@ addEventListener('storage', (event) => {
   if (
     !event.key ||
     event.key.startsWith(marksKey + ':') ||
-    [marksKey, key, legacy, legacy + ':marks'].includes(event.key)
+    [resetKey, marksKey, key, legacy, legacy + ':marks'].includes(event.key)
   )
     syncStorage()
 })
@@ -82,8 +95,9 @@ addEventListener('pageshow', (event) => {
 function select(i: number) {
   current = i
   renderMarks(i)
-  if (i) {
-    save(key, ids[i])
+  if (i && get(resetKey) !== generation) {
+    resume.hidden = true
+  } else if (i && saveSetting(key, ids[i])) {
     resume.href = '#' + ids[i]
     resume.hidden = false
   }
@@ -124,14 +138,17 @@ bookmark.onclick = () => {
   const id = ids[current]
   const marked = !saved.has(id)
   if (save(marksKey + ':' + id, marked ? '1' : '0')) pending.delete(id)
-  else pending.set(id, marked)
+  else {
+    pending.set(id, marked)
+    warnStorage('书签更改仅本次有效')
+  }
   if (marked) saved.add(id)
   else saved.delete(id)
   renderMarks(current)
 }
 mode.onclick = () => {
   book = !book
-  save(key + ':mode', book ? 'book' : 'article')
+  saveSetting(key + ':mode', book ? 'book' : 'article')
   history.replaceState(null, '', '#' + ids[current])
   read()
 }
@@ -163,7 +180,7 @@ function font(delta: number) {
   article.style.fontSize = size + 'px'
   el<HTMLButtonElement>('#minus').disabled = size === 14
   el<HTMLButtonElement>('#plus').disabled = size === 26
-  if (delta) save('size', String(size))
+  if (delta) saveSetting('size', String(size))
 }
 font(0)
 el('#minus').onclick = () => font(-1)
@@ -176,7 +193,7 @@ function setSpacing(value: string) {
 setSpacing(get('spacing'))
 spacing.onclick = () => {
   setSpacing(article.style.lineHeight === '2.2' ? '1.75' : '2.2')
-  save('spacing', article.style.lineHeight)
+  saveSetting('spacing', article.style.lineHeight)
 }
 el('.tools').hidden = false
 mobile.onchange = () => (menu.open = !mobile.matches)

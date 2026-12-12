@@ -15,6 +15,8 @@ const library = await Promise.all(
     return {
       id: p.id,
       title: p.title,
+      legacy: p.legacy,
+      legacyChapters: p.legacyChapters,
       url: p.url,
       chapters: [
         { slug: 'intro', text: '介绍' },
@@ -92,7 +94,13 @@ const library = await Promise.all(
     </div>
     <div class="grid">
       {posts.map((p) => (
-        <a class="card" data-category={p.category} data-tags={JSON.stringify(p.tags)} href={p.url}>
+        <a
+          class="card"
+          data-search={[p.title, p.summary, p.category, p.date].join(' ')}
+          data-category={p.category}
+          data-tags={JSON.stringify(p.tags)}
+          href={p.url}
+        >
           <div class="artwork">
             <Cover {...p.cover} />
           </div>
@@ -112,7 +120,13 @@ const library = await Promise.all(
       <h2>附件</h2>
       {files.map((f) => (
         <div class="asset">
-          <a class="file-row" data-category={f.category} href={f.url} download>
+          <a
+            class="file-row"
+            data-search={[f.name, f.type, f.category].join(' ')}
+            data-category={f.category}
+            href={f.url}
+            download
+          >
             <span>{f.type}</span>
             <div>
               {f.name}

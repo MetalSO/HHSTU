@@ -23,6 +23,7 @@ for (const key of p.legacyChapters)
   <div
     class="wrap reader"
     data-id={p.id}
+    data-published={posts.map(post => post.id).join(",")}
     data-layout={p.layout}
     data-legacy={p.legacy}
     data-map={p.legacyChapters.join(',')}
