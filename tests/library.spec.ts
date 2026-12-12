@@ -149,6 +149,9 @@ test('campus maps on mobile and desktop', async ({ page }) => {
     const route = page.locator('.arrival img')
     await expect(route).toBeVisible()
     const box = (await route.boundingBox())!
+    const sheet = (await page.locator('.arrival .sheet').boundingBox())!
+    expect(box.width).toBeCloseTo(sheet.width, 0)
+    expect(box.height).toBeCloseTo(sheet.height, 0)
     expect(box.width / box.height).toBeCloseTo(1794 / 1280)
     await page.getByRole('button', { name: '放大' }).click()
     expect((await route.boundingBox())!.width).toBeCloseTo(box.width * 1.5, 0)

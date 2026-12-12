@@ -21,6 +21,13 @@ const stations = [
 
 <Layout title="校园导航" summary="黄河科技学院校园地图、新生报到路线、快递站点和食堂位置。">
   <div class="wrap guide">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="map-sharpen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 10 -1 0 -1 0" divisor="6" />
+        </filter>
+      </defs>
+    </svg>
     <div class="terminal">
       <em>~</em>/campus
     </div>
@@ -195,15 +202,20 @@ const stations = [
   img {
     display: block;
     width: 100%;
+    filter: url(#map-sharpen);
   }
   /* The supplied route chart is stored sideways. */
   .arrival .sheet {
+    position: relative;
     aspect-ratio: 1794 / 1280;
     overflow: hidden;
   }
   .arrival img {
-    width: auto;
-    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* Before rotation, the short edge spans the sheet's height. */
+    width: calc(100% * 1280 / 1794);
     transform-origin: top left;
     transform: rotate(-90deg) translateX(-100%);
   }
