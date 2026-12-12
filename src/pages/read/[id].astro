@@ -1,0 +1,111 @@
+---
+import { render } from 'astro:content'
+import { posts, base } from '../../lib/catalog'
+import Layout from '../../components/Layout.astro'
+import Cover from '../../components/Cover.astro'
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
+}
+const { p } = Astro.props
+const { Content, headings } = await render(p.entry)
+const chapters = headings.filter((h) => h.depth === 2)
+for (const key of p.legacyChapters)
+  if (!chapters.some((h) => h.slug === key)) throw Error('Missing legacy chapter ' + key)
+---
+
+<Layout {...p}>
+  <div class="progress"></div>
+  <div class="hero book">
+    <div class="wrap">
+      <div class="water" aria-hidden="true">
+        资源中心
+      </div>
+      <div class="terminal">
+        <em>~</em>/resources/{p.category}/{p.id}
+      </div>
+      <a class="tag" href={base}>
+        资源中心
+      </a>
+      <h1>{p.title}</h1>
+      <p>{p.summary}</p>
+    </div>
+  </div>
+  <a class="wrap return" href={base}>
+    ←　返回资源中心
+  </a>
+  <div
+    class="wrap reader"
+    data-id={p.id}
+    data-layout={p.layout}
+    data-legacy={p.legacy}
+    data-map={p.legacyChapters.join(',')}
+  >
+    <aside>
+      <details open>
+        <summary>书籍目录</summary>
+        <div class="toc">
+          <a href="#intro">介绍</a>
+          {chapters.map((h, i) => (
+            <a href={'#' + h.slug}>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              {h.text}
+            </a>
+          ))}
+        </div>
+      </details>
+    </aside>
+    <article>
+      <div class="paper">
+        <div class="tools" hidden>
+          <button class="bookmark" aria-pressed="false">
+            书签
+          </button>
+          <button id="mode"></button>
+          <button id="minus" aria-label="缩小字号">
+            A−
+          </button>
+          <button id="plus" aria-label="放大字号">
+            A+
+          </button>
+          <button id="spacing">行距</button>
+        </div>
+        <div id="intro">
+          <a class="resume" hidden>
+            继续上次阅读
+          </a>
+          <div class="meta">
+            <span>{p.category}</span>
+            <span>{chapters.length} 章</span>
+          </div>
+          <Cover {...p.cover} />
+          <div class="chapters">
+            {chapters.map((h) => (
+              <a href={'#' + h.slug}>{h.text}</a>
+            ))}
+          </div>
+          {p.downloads.length > 0 && (
+            <div class="files">
+              <h3>附件</h3>
+              {p.downloads.map((f) => (
+                <a download href={f.url}>
+                  ↓ {f.name}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="body" data-pagefind-body>
+          <Content />
+        </div>
+        <div class="pager" hidden>
+          <a>← 上一章</a>
+          <a href="#intro">目录</a>
+          <a>下一章 →</a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <script>
+    import '../../scripts/reader'
+  </script>
+</Layout>

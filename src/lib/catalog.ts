@@ -1,0 +1,49 @@
+import { getCollection } from 'astro:content'
+import { statSync } from 'node:fs'
+import records from '../../content/files.json'
+export const base = import.meta.env.BASE_URL
+export const href = (path: string) => base + path.split('/').map(encodeURIComponent).join('/')
+const ids = new Set<string>()
+function reserve(id: string) {
+  if (ids.has(id)) throw Error('Duplicate resource: ' + id)
+  ids.add(id)
+}
+export const files = records.map(({ id, category, file }) => {
+  reserve(id)
+  if (
+    !/^[a-z][a-z0-9-]*$/.test(id) ||
+    !category ||
+    file.split('/').some((s) => !s || s === '..' || s.includes('\\'))
+  )
+    throw Error(file)
+  const stat = statSync('public/' + file)
+  if (!stat.isFile()) throw Error(file)
+  return {
+    id,
+    category,
+    name: file.split('/').at(-1)!,
+    url: href(file),
+    size: Math.ceil(stat.size / 1024),
+    type: file.split('.').at(-1)!.toUpperCase(),
+  }
+})
+export const posts = (await getCollection('library'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.localeCompare(a.data.date) || a.data.id.localeCompare(b.data.id))
+  .map((entry, i) => {
+    const d = entry.data
+    reserve(d.id)
+    const downloads = d.attachments.map((id) => {
+      const f = files.find((f) => f.id === id)
+      if (!f) throw Error(entry.id + ': unknown attachment ' + id)
+      return f
+    })
+    return {
+      ...d,
+      entry,
+      downloads,
+      url: href('read/' + d.id + '/'),
+      cover: { type: i % 3, label: '学习笔记', ...d.cover, i },
+    }
+  })
+export const categories = [...new Set([...posts, ...files].map((p) => p.category))]

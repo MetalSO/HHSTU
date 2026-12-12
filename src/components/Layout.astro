@@ -1,0 +1,90 @@
+---
+import '../styles/style.css'
+import { base, categories, posts, files } from '../lib/catalog'
+interface Props {
+  title?: string
+  category?: string
+  summary?: string
+}
+const { title = '资源中心', category, summary } = Astro.props
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={summary ?? 'HHSTU 课程资料、复习笔记与技术文章'} />
+    <link rel="alternate" type="application/rss+xml" title="HHSTU" href={base + 'rss.xml'} />
+    <title>{title} · HHSTU</title>
+  </head>
+  <body data-base={base}>
+    <header>
+      <nav>
+        <div class="start">
+          <a class="logo" href={base}>
+            HHSTU
+          </a>
+          <button id="search" aria-label="搜索文章">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <span>搜索</span>
+            <kbd>K</kbd>
+          </button>
+        </div>
+        <div class="tabs">
+          {['', ...categories].map((c) => (
+            <a
+              class:list={{ active: category === c }}
+              data-tag={c}
+              href={base + '#' + (c ? encodeURIComponent(c) : 'all')}
+            >
+              {c || '资源中心'}
+            </a>
+          ))}
+        </div>
+        <div class="end">
+          <button id="theme" aria-label="切换明暗主题">
+            ☼
+          </button>
+          <a class="github" href="https://github.com/MetalSO/HHSTU-INF">
+            GitHub ↗
+          </a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      © HHSTU <a href={base + 'rss.xml'}>RSS</a> <a href="#">返回顶部 ↑</a>
+    </footer>
+    <dialog aria-label="资源搜索">
+      <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="搜索" />
+      <button aria-label="关闭">×</button>
+      <section>
+        {[
+          ...posts.map((p) => ({ url: p.url, title: p.category + ' / ' + p.title, download: false })),
+          ...files.map((f) => ({ url: f.url, title: f.category + ' / ' + f.name, download: true })),
+        ].map((p) => (
+          <a href={p.url} download={p.download}>
+            {p.title}
+          </a>
+        ))}
+      </section>
+    </dialog>
+    <script>
+      import '../scripts/search'
+      import '../scripts/glow.js'
+    </script>
+  </body>
+</html>

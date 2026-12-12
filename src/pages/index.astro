@@ -1,0 +1,86 @@
+---
+import { posts, files } from '../lib/catalog'
+import Layout from '../components/Layout.astro'
+import Cover from '../components/Cover.astro'
+---
+
+<Layout>
+  <div class="hero">
+    <div class="wrap">
+      <div class="water" aria-hidden="true">
+        资源中心
+      </div>
+      <div class="terminal">
+        <em>~</em>/resources
+      </div>
+      <div class="tag">资源中心</div>
+      <h1>
+        收藏成册， <i>逐章阅读。</i>
+      </h1>
+      <p>浏览已发布的文章，按目录逐章阅读。</p>
+    </div>
+  </div>
+  <div class="wrap shelf">
+    <label class="query">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="筛选资源" />
+      <output />
+    </label>
+    <div class="filters" hidden>
+      <button data-filter="" aria-pressed="true">
+        全部标签
+      </button>
+      {[...new Set(posts.flatMap((p) => p.tags))].map((tag) => (
+        <button data-filter={tag} aria-pressed="false">
+          {tag}
+        </button>
+      ))}
+    </div>
+    <details class="recent" hidden>
+      <summary>最近阅读</summary>
+      <div></div>
+      <button>清除历史</button>
+    </details>
+    <div class="grid">
+      {posts.map((p) => (
+        <a class="card" data-category={p.category} data-tags={JSON.stringify(p.tags)} href={p.url}>
+          <Cover {...p.cover} />
+          <small>{p.category}</small>
+          <div class="info">
+            <h2>{p.title}</h2>
+            <p>{p.summary}</p>
+            <time>
+              {p.date.replace('-', '年').replace('-', '月')}日　·　{p.category}
+            </time>
+            <b>↗</b>
+          </div>
+        </a>
+      ))}
+    </div>
+    <section class="attachments">
+      <h2>附件</h2>
+      {files.map((f) => (
+        <div class="asset">
+          <a class="file-row" data-category={f.category} href={f.url} download>
+            <span>{f.type}</span>
+            <div>
+              {f.name}
+              <small>
+                {f.category} · {f.size} KB
+              </small>
+            </div>
+            <b>↓</b>
+          </a>
+          {f.type === 'PDF' && (
+            <a href={f.url} target="_blank">
+              预览
+            </a>
+          )}
+        </div>
+      ))}
+    </section>
+    <p class="empty" hidden>
+      没有匹配的资源，试试其他关键词。
+    </p>
+  </div>
+</Layout>
