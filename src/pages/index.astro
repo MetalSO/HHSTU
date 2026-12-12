@@ -2,7 +2,7 @@
 import Layout from '../components/Layout.astro'
 import Landscape from '../components/Landscape.astro'
 import PageHero from '../components/PageHero.astro'
-import { base, categories, categoryId } from '../lib/catalog'
+import { base, categories, categoryId, posts, files } from '../lib/catalog'
 
 const services = [
   [
@@ -53,11 +53,19 @@ const services = [
       location.replace(base + 'resources/' + location.hash)
     }
   </script>
-  <PageHero path="home" label="主页" title="黄科大" accent="校园指南">
+  <PageHero path="home" label="主页 · HHSTU" title="黄科大" accent="校园指南">
     <Landscape slot="art" />
-    为黄河科技学院师生整理校园生活信息和学习资料。从新生报到到期末复习，在这里找到需要的地图、解答和课件。
+    第一次来黄河科技学院？先看看报到路线。准备期末复习？从课程大纲、章节笔记和课件开始。
+    <div slot="actions" class="page-actions">
+      <a href={base + 'campus/'}>探索校园 ↗</a>
+      <a href={base + 'resources/'}>浏览资源 →</a>
+    </div>
   </PageHero>
   <div class="wrap">
+    <div class="section-heading">
+      <h2>校园与学习</h2>
+      <span>{posts.length} 篇文章 · {files.length} 份附件</span>
+    </div>
     <section aria-label="站点服务">
       {services.map(([title, description, path, icon]) => (
         <a href={base + path}>
@@ -74,7 +82,7 @@ const services = [
           >
             <path d={icon} />
           </svg>
-          <h2>{title}</h2>
+          <h3>{title}</h3>
           <p>{description}</p>
         </a>
       ))}
@@ -83,6 +91,10 @@ const services = [
       按 K 搜索文章、章节或附件名。在<a href={base + 'resources/'}>资源中心</a>
       查看书签和最近阅读，记录仅保存在当前浏览器中。
     </p>
+    <aside class="invite">
+      <div><h2>有资料想分享？</h2><p>欢迎补充课程笔记，也可以告诉我哪条校园信息需要更新。</p></div>
+      <a href={base + 'contact/'}>联系 MetalSO ↗</a>
+    </aside>
   </div>
 </Layout>
 
@@ -117,7 +129,7 @@ const services = [
   .tip a {
     color: var(--accent);
   }
-  h2 {
+  h3 {
     margin: 0;
     font-size: 20px;
   }

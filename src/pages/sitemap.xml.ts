@@ -6,6 +6,7 @@ export function GET({ site }: { site: URL }) {
     base + 'campus/',
     base + 'faq/',
     base + 'about/',
+    base + 'contact/',
     ...posts.map((p) => p.url),
   ].map((url) => `<url><loc>${new URL(url, site)}</loc></url>`)
   return new Response(

@@ -15,6 +15,7 @@ const { path, label, title, accent } = Astro.props
     <div class="tag">{label}</div>
     <h1>{title}<i>{accent}</i></h1>
     <p><slot /></p>
+    <slot name="actions" />
   </div>
 </div>
 

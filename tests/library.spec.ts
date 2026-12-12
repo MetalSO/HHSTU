@@ -177,7 +177,7 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
   const tabs = page.locator('.tabs')
-  await expect(tabs.locator('a')).toHaveText(['主页', '资源中心', '校园导航', '新生答疑', '关于'])
+  await expect(tabs.locator('a')).toHaveText(['主页', '资源中心', '校园导航', '新生答疑', '关于', '联系方式'])
   expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
   await expect(tabs.locator('[aria-current]')).toHaveText('主页')
   await tabs.getByText('资源中心').click()
@@ -206,8 +206,12 @@ test('about links and page headers', async ({ page }) => {
     await expect(page.locator('.tabs [aria-current]')).toHaveText(name)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   }
-  await expect(page.getByRole('link', { name: /疑问与建议/ })).toHaveAttribute('href', 'mailto:oweo0@qq.com')
   await expect(page.getByRole('link', { name: /关于作者/ })).toHaveAttribute('href', 'https://metalso.github.io/about/')
+  await expect(page.locator('.entries time').first()).toBeVisible()
+  await page.locator('.tabs').getByText('联系方式').click()
+  await expect(page.locator('.tabs [aria-current]')).toHaveText('联系方式')
+  await expect(page.getByRole('link', { name: /疑问与建议/ })).toHaveAttribute('href', 'mailto:oweo0@qq.com')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await expect(page.getByRole('link', { name: /作者 GitHub/ })).toHaveAttribute('href', 'https://github.com/MetalSO')
 })
 
@@ -221,14 +225,20 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     const tabs = page.locator('.tabs')
     const box = (await tabs.boundingBox())!
     const search = (await page.locator('#search').boundingBox())!
-    expect(search.x + search.width).toBeLessThanOrEqual(box.x)
-    expect(box.x + box.width).toBeLessThanOrEqual((await page.locator('#theme').boundingBox())!.x)
+    const theme = (await page.locator('#theme').boundingBox())!
+    if (width <= 400) {
+      expect(Math.max(search.y + search.height, theme.y + theme.height)).toBeLessThanOrEqual(box.y)
+    } else {
+      expect(search.x + search.width).toBeLessThanOrEqual(box.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(theme.x)
+    }
     expect(await tabs.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
   await expect(page.locator('.hero .landscape')).toBeVisible()
   await expect(page.locator('.logo img')).toHaveAttribute('src', /cat\.png$/)
-  await expect(page.locator('.hero a')).toHaveCount(0)
+  await expect(page.locator('.hero a').first()).toHaveAttribute('href', /\/campus\/$/)
+  await expect(page.locator('.hero a').last()).toHaveAttribute('href', /\/resources\/$/)
   await page.mouse.move(240, 180)
   await expect(page.locator('.halo')).toHaveClass(/lit/)
   await page.locator('#theme').click()
