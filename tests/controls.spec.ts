@@ -2,6 +2,26 @@ import { test, expect } from '@playwright/test'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('map choices and navigation animate without changing the selection', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('campus/')
+  const choices = page.locator('.choices label')
+  await expect(choices).toHaveCount(3)
+  for (const item of await page.locator('.choices label, .tabs a').all()) {
+    await item.hover()
+    await expect(item).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)')
+    if (await item.evaluate((el) => el.matches('.tabs a'))) {
+      await expect.poll(() => item.evaluate((el) =>
+        parseFloat(getComputedStyle(el, '::after').width) / el.getBoundingClientRect().width
+      )).toBeCloseTo(1)
+    }
+    await page.mouse.move(0, 0)
+    await expect(item).toHaveCSS('transform', 'none')
+  }
+  await expect(page.getByRole('radio', { name: '校园地图' })).toBeChecked()
+  await expect(page.locator('.tabs .active')).toHaveText('校园导航')
+})
+
 test('buttons lift on hover, settle on exit and respect reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('resources/')

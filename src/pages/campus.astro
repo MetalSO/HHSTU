@@ -164,6 +164,30 @@ import { maps, stations } from '../lib/campus'
   label:has(:focus-visible) {
     outline: 2px solid var(--accent);
   }
+  @media (hover: hover) {
+    .choices label:hover {
+      background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+      color: var(--accent);
+      box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .choices label:hover:has(:checked) {
+      background: var(--accent);
+      color: var(--paper);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .choices label {
+      transition: background-color 180ms, color 180ms, box-shadow 180ms, transform 180ms ease-out;
+    }
+    @media (hover: hover) {
+      .choices label:hover {
+        transform: translateY(-2px);
+      }
+    }
+    .choices label:active {
+      transform: scale(0.97);
+    }
+  }
   section {
     display: none;
   }

@@ -106,18 +106,44 @@ kbd {
   left: 50%;
   transform: translateX(-50%);
 }
-.active {
+.tabs a {
   position: relative;
 }
-.active:after {
+.tabs a::after {
   content: '';
   position: absolute;
   bottom: -7px;
-  left: calc(50% - 2px);
+  left: 50%;
+  transform: translateX(-50%);
   background: currentColor;
+  width: 0;
+  height: 2px;
+  border-radius: 5px;
+}
+.tabs .active::after {
   width: 5px;
   height: 5px;
-  border-radius: 50%;
+}
+@media (hover: hover) {
+  .tabs a:hover::after {
+    width: 100%;
+    height: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a,
+  .logo {
+    transition: color 180ms, transform 180ms ease-out;
+  }
+  .tabs a::after {
+    transition: width 220ms ease-out, height 160ms;
+  }
+  @media (hover: hover) {
+    .tabs a:hover,
+    .logo:hover {
+      transform: translateY(-2px);
+    }
+  }
 }
 .hero {
   overflow: hidden;
@@ -487,10 +513,9 @@ body:has(.reader) .logo,
 body:has(.reader) .active {
   color: var(--accent);
 }
-body:has(.reader) .active:after {
+:where(body:has(.reader)) .tabs .active::after {
   width: 16px;
   height: 2px;
-  left: calc(50% - 8px);
   border-radius: 3px;
 }
 .progress {

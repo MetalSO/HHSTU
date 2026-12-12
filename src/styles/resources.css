@@ -157,10 +157,9 @@ body:has(.shelf) {
     border-radius: 18px;
     background: color-mix(in srgb, var(--paper) 65%, transparent);
   }
-  body:has(.shelf) .active::after {
+  :where(body:has(.shelf)) .tabs .active::after {
     width: 16px;
     height: 2px;
-    left: calc(50% - 8px);
     border-radius: 2px;
     box-shadow: 0 1px 8px currentColor;
   }
