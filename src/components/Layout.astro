@@ -16,6 +16,11 @@ const { title = '资源中心', category, summary } = Astro.props
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={summary ?? 'HHSTU 课程资料、复习笔记与技术文章'} />
     <link rel="alternate" type="application/rss+xml" title="HHSTU" href={base + 'rss.xml'} />
+    <script is:inline>
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark')
+      } catch {}
+    </script>
     <title>{title} · HHSTU</title>
   </head>
   <body data-base={base}>
@@ -25,7 +30,7 @@ const { title = '资源中心', category, summary } = Astro.props
           <a class="logo" href={base}>
             HHSTU
           </a>
-          <button id="search" aria-label="搜索文章">
+          <button id="search" hidden aria-haspopup="dialog" aria-keyshortcuts="K" aria-label="搜索文章">
             <svg
               width="16"
               height="16"
@@ -53,7 +58,7 @@ const { title = '资源中心', category, summary } = Astro.props
           ))}
         </div>
         <div class="end">
-          <button id="theme" aria-label="切换明暗主题">
+          <button id="theme" hidden aria-label="切换明暗主题">
             ☼
           </button>
           <a class="github" href="https://github.com/MetalSO/HHSTU-INF">
@@ -66,12 +71,15 @@ const { title = '资源中心', category, summary } = Astro.props
       <slot />
     </main>
     <footer>
-      © HHSTU <a href={base + 'rss.xml'}>RSS</a> <a href="#">返回顶部 ↑</a>
+      © HHSTU <a href={base + 'rss.xml'}>RSS</a>{' '}
+      <a class="back-top" href="#">
+        返回顶部 ↑
+      </a>
     </footer>
     <dialog aria-label="资源搜索">
       <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="搜索" />
       <button aria-label="关闭">×</button>
-      <section>
+      <section aria-label="搜索结果" aria-live="polite">
         {[
           ...posts.map((p) => ({ url: p.url, title: p.category + ' / ' + p.title, download: false })),
           ...files.map((f) => ({ url: f.url, title: f.category + ' / ' + f.name, download: true })),

@@ -1,7 +1,22 @@
 ---
+import { render } from 'astro:content'
 import { posts, files } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
 import Cover from '../components/Cover.astro'
+const library = await Promise.all(
+  posts.map(async (p) => {
+    const { headings } = await render(p.entry)
+    return {
+      id: p.id,
+      title: p.title,
+      url: p.url,
+      chapters: [
+        { slug: 'intro', text: '介绍' },
+        ...headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text })),
+      ],
+    }
+  }),
+)
 ---
 
 <Layout>
@@ -15,17 +30,32 @@ import Cover from '../components/Cover.astro'
       </div>
       <div class="tag">资源中心</div>
       <h1>
-        收藏成册， <i>逐章阅读。</i>
+        课程资料与<i>技术文章</i>
       </h1>
-      <p>浏览已发布的文章，按目录逐章阅读。</p>
+      <p>
+        {posts.length} 篇文章　/　{library.reduce((sum, p) => sum + p.chapters.length - 1, 0)}{' '}
+        个章节　/　{files.length} 份附件
+      </p>
     </div>
   </div>
   <div class="wrap shelf">
-    <label class="query">
-      <span aria-hidden="true">⌕</span>
+    <div class="query" hidden>
+      <span aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+      </span>
       <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="筛选资源" />
-      <output />
-    </label>
+      <output aria-live="polite" />
+    </div>
     <div class="filters" hidden>
       <button data-filter="" aria-pressed="true">
         全部标签
@@ -36,6 +66,10 @@ import Cover from '../components/Cover.astro'
         </button>
       ))}
     </div>
+    <details class="saved" data-library={JSON.stringify(library)} hidden>
+      <summary>我的书签</summary>
+      <div></div>
+    </details>
     <details class="recent" hidden>
       <summary>最近阅读</summary>
       <div></div>
@@ -49,9 +83,7 @@ import Cover from '../components/Cover.astro'
           <div class="info">
             <h2>{p.title}</h2>
             <p>{p.summary}</p>
-            <time>
-              {p.date.replace('-', '年').replace('-', '月')}日　·　{p.category}
-            </time>
+            <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
             <b>↗</b>
           </div>
         </a>
@@ -80,7 +112,10 @@ import Cover from '../components/Cover.astro'
       ))}
     </section>
     <p class="empty" hidden>
-      没有匹配的资源，试试其他关键词。
+      没有匹配的资源。<button id="reset">清空筛选</button>
     </p>
   </div>
 </Layout>
+<script>
+  import '../scripts/library'
+</script>

@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+
+test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
+
 test('search Chinese text and open chapter', async ({ page }) => {
   await page.goto('./')
   await page.getByLabel('筛选资源').fill('社会主义改造')
@@ -66,4 +69,72 @@ test('filter by tag and reset', async ({ page }) => {
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
   await page.getByText('全部标签').click()
   await expect(page.locator('.card:visible')).toHaveCount(3)
+})
+
+test('search inside a book and return to the top without losing the chapter', async ({ page }) => {
+  await page.goto('read/final-review/#exam')
+  await page.keyboard.press('k')
+  await page.locator('dialog input').fill('社会主义改造理论')
+  await page.locator('dialog a[href$="#chapter-three"]').click({ timeout: 6000 })
+  await expect(page.locator('dialog')).toBeHidden()
+  await expect(page.locator('#chapter-three')).toBeInViewport()
+  await page.locator('.back-top').click()
+  await expect(page).toHaveURL(/#chapter-three$/)
+  await expect(page.locator('#chapter-three')).toBeVisible()
+  await expect(page.locator('h1')).toBeInViewport()
+})
+
+test('bookmarks survive navigation and can be removed', async ({ page }) => {
+  await page.goto('read/final-review/#exam')
+  await page.locator('.bookmark').click()
+  await page.locator('.logo').click()
+  await page.locator('.saved summary').click()
+  await page.locator('.saved a').click()
+  await expect(page.locator('#exam')).toBeInViewport()
+  await page.locator('.bookmark').click()
+  await page.goBack()
+  await expect(page.locator('.saved')).toBeHidden()
+})
+
+test('reset combined filters and handle unavailable index on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.route('**/pagefind/**', (route) => route.abort())
+  await page.goto('./#AI')
+  await page.locator('[data-filter="智能体"]').click()
+  await page.getByLabel('筛选资源').fill('pptx')
+  await expect(page.locator('output')).toContainText('全文索引不可用')
+  await expect(page.locator('#reset')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await page.locator('#reset').click()
+  await expect(page.locator('.card:visible')).toHaveCount(3)
+  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await expect(page.getByLabel('筛选资源')).toBeFocused()
+})
+
+test('keyboard search opens a result without a pointer', async ({ page }) => {
+  await page.goto('./')
+  await page.keyboard.press('k')
+  const field = page.locator('dialog input')
+  await field.fill('社会主义改造理论')
+  const result = page.locator('dialog a').first()
+  await expect(result).toHaveAttribute('href', /#chapter-three$/)
+  await field.press('ArrowDown')
+  await expect(result).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#chapter-three')).toBeInViewport()
+})
+
+test('narrow reader toolbar stays above bookmarked chapter at maximum font size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('read/final-review/#chapter-three')
+  await page.locator('.bookmark').click()
+  for (let i = 0; i < 9; i++) await page.locator('#plus').click()
+  await expect(page.locator('#plus')).toBeDisabled()
+  await page.reload()
+  await expect(page.locator('.bookmark')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#plus')).toBeDisabled()
+  const tools = await page.locator('.tools').boundingBox()
+  const chapter = await page.locator('#chapter-three').boundingBox()
+  expect(tools!.height).toBeLessThan(60)
+  expect(chapter!.y).toBeGreaterThanOrEqual(tools!.y + tools!.height)
 })

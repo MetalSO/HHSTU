@@ -11,7 +11,13 @@ const legacy =
 function translate(id: string) {
   return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || 'intro' : id
 }
-const saved = new Set(list((get(key + ':marks') ? key : legacy) + ':marks').map(translate))
+const marksKey = key + ':marks'
+const saved = new Set(
+  list(get(marksKey) ? marksKey : legacy + ':marks')
+    .map(translate)
+    .filter((id) => ids.includes(id)),
+)
+if (saved.size && !get(marksKey)) save(marksKey, JSON.stringify([...saved]))
 const resume = el<HTMLAnchorElement>('.resume')
 const last = translate(get(key) || get(legacy))
 if (ids.includes(last)) {
@@ -74,9 +80,10 @@ function read() {
   pager.hidden = !book || !index
   const [prev, , next] = pager.querySelectorAll('a')
   prev.textContent = index === 1 ? '← 介绍' : '← 上一章'
-  prev.href = '#' + ids[index - 1]
+  prev.href = '#' + (ids[index - 1] ?? 'intro')
   next.hidden = index === ids.length - 1
-  next.href = '#' + ids[index + 1]
+  if (next.hidden) next.removeAttribute('href')
+  else next.href = '#' + ids[index + 1]
   if (target) target.scrollIntoView()
   progress()
 }
@@ -91,7 +98,7 @@ bookmark.onclick = () => {
   const id = ids[current]
   if (saved.has(id)) saved.delete(id)
   else saved.add(id)
-  const ok = save(key + ':marks', JSON.stringify([...saved]))
+  const ok = save(marksKey, JSON.stringify([...saved]))
   select(current)
   if (!ok) bookmark.textContent = '仅本次有效'
 }
@@ -105,7 +112,10 @@ function progress() {
   const height = document.documentElement.scrollHeight - innerHeight
   el('.progress').style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
   if (!book) {
-    const i = pages.findLastIndex((p) => p.getBoundingClientRect().top <= (mobile.matches ? 205 : 165))
+    const i =
+      height > 0 && scrollY >= height - 1
+        ? pages.length - 1
+        : pages.findLastIndex((p) => p.getBoundingClientRect().top <= (mobile.matches ? 205 : 165))
     if (i >= 0 && i !== current) select(i)
   }
 }
@@ -114,7 +124,9 @@ let size = Number(get('size')) || 17
 function font(delta: number) {
   size = Math.min(26, Math.max(14, size + delta))
   article.style.fontSize = size + 'px'
-  save('size', String(size))
+  el<HTMLButtonElement>('#minus').disabled = size === 14
+  el<HTMLButtonElement>('#plus').disabled = size === 26
+  if (delta) save('size', String(size))
 }
 font(0)
 el('#minus').onclick = () => font(-1)
@@ -126,6 +138,16 @@ el('#spacing').onclick = () => {
 }
 el('.tools').hidden = false
 mobile.onchange = () => (menu.open = !mobile.matches)
+// Clicking the current fragment does not dispatch hashchange.
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  const link = event.target instanceof Element && event.target.closest('a')
+  if (link && link.hash && link.href === location.href) {
+    event.preventDefault()
+    read()
+  }
+})
 addEventListener('hashchange', read)
+addEventListener('resize', progress)
 addEventListener('scroll', progress, { passive: true })
 read()

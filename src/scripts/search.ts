@@ -1,4 +1,4 @@
-import { el, get, save, list } from './storage'
+import { el, get, save } from './storage'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
@@ -7,24 +7,6 @@ const results = el('dialog section')
 const links = [...results.querySelectorAll('a')]
 const base = document.body.dataset.base!
 const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
-const recent = document.querySelector<HTMLElement>('.recent')
-if (recent) {
-  const items = recent.querySelector('div')!
-  for (const id of list('recent')) {
-    const card = cards.find((c) => c.getAttribute('href') === base + 'read/' + id + '/')
-    if (!card) continue
-    const a = document.createElement('a')
-    const chapter = get('reader:' + id)
-    a.href = card.getAttribute('href')! + (chapter ? '#' + chapter : '')
-    a.textContent = card.querySelector('h2')!.textContent
-    items.append(a)
-  }
-  recent.hidden = !items.childElementCount
-  recent.querySelector('button')!.onclick = () => {
-    save('recent', '[]')
-    recent.hidden = true
-  }
-}
 let tag = ''
 const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
 if (query && filters.length > 1) {
@@ -37,7 +19,15 @@ if (query && filters.length > 1) {
     }
 }
 const tags = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')]
+el('#theme').hidden = false
+el('#search').hidden = false
+el('.back-top').onclick = (event) => {
+  event.preventDefault()
+  window.scrollTo(0, 0)
+  el('.logo').focus({ preventScroll: true })
+}
 function theme(dark: boolean) {
+  el('#theme').setAttribute('aria-pressed', String(dark))
   document.documentElement.classList.toggle('dark', dark)
   el('#theme').textContent = dark ? '☾' : '☼'
 }
@@ -55,7 +45,25 @@ scroll()
 function open() {
   dialog.showModal()
   input.focus()
+  input.select()
 }
+results.onclick = (event) => {
+  if (event.target instanceof Element && event.target.closest('a')) dialog.close()
+}
+dialog.addEventListener('keydown', (event) => {
+  if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === 'Enter' && event.target === input) {
+    if (results.getAttribute('aria-busy') !== 'true') results.querySelector('a')?.click()
+    return
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
+  const items = [input, ...results.querySelectorAll('a')]
+  const current = items.findIndex((item) => item === event.target)
+  if (current < 0 || results.getAttribute('aria-busy') === 'true') return
+  event.preventDefault()
+  const step = event.key === 'ArrowDown' ? 1 : -1
+  items[(current + step + items.length) % items.length].focus()
+})
 el('#search').onclick = open
 el('dialog button').onclick = () => dialog.close()
 document.addEventListener('keydown', (e) => {
@@ -89,11 +97,12 @@ async function search(field: HTMLInputElement) {
     q = original.trim().toLowerCase()
   let hits: Hit[] = [],
     failed = false
-  if (q && tokens(q)) {
+  const terms = tokens(q)
+  if (terms) {
     try {
       const path = base + 'pagefind/pagefind.js'
       const api = await import(/* @vite-ignore */ path)
-      const { results }: { results: Result[] } = await api.search(tokens(q))
+      const { results }: { results: Result[] } = await api.search(terms)
       hits = (await Promise.all(results.map(async (r) => (await r.data()).meta))).filter((h) =>
         matches([h.title, h.category, h.tags, h.chapter, h.text].join(' '), q),
       )
@@ -104,9 +113,18 @@ async function search(field: HTMLInputElement) {
   if (original !== field.value) return
   if (field === query) {
     const active = tags.find((t) => t.hash === location.hash) || tags[0]
-    tags.forEach((t) => t.classList.toggle('active', t === active))
+    tags.forEach((t) => {
+      t.classList.toggle('active', t === active)
+      if (t === active) t.setAttribute('aria-current', 'page')
+      else t.removeAttribute('aria-current')
+    })
+    const byPath = new Map<string, Hit>()
+    for (const hit of hits) {
+      const url = base + hit.path
+      if (!byPath.has(url) || !hit.chapter) byPath.set(url, hit)
+    }
     for (const card of cards) {
-      const hit = hits.find((h) => base + h.path === card.getAttribute('href')?.split('#')[0])
+      const hit = byPath.get(card.getAttribute('href')!.split('#')[0])
       const labels: string[] = JSON.parse(card.dataset.tags || '[]')
       card.hidden =
         (!!tag && !labels.includes(tag)) ||
@@ -124,8 +142,18 @@ async function search(field: HTMLInputElement) {
     el('output').textContent = count + ' 项' + (failed ? ' · 全文索引不可用' : '')
     return
   }
+  results.setAttribute('aria-busy', 'false')
   results.replaceChildren(...links.filter((a) => matches(a.textContent || '', q)))
-  for (const h of hits.filter((h) => h.chapter || !matches(h.title, q)).slice(0, 30)) {
+  const direct = new Set([...results.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+  const relevant = hits.filter((h) => {
+    if (!h.chapter) return !direct.has(base + h.path)
+    // Avoid listing every chapter when only the article metadata matched.
+    return (
+      !matches([h.title, h.category, h.tags].join(' '), q) ||
+      q.split(/\s+/).some((word) => matches(h.chapter + ' ' + h.text, word))
+    )
+  })
+  for (const h of relevant.slice(0, 30)) {
     const a = document.createElement('a')
     a.href = base + h.path + '#' + h.anchor
     a.textContent = h.title + (h.chapter ? ' / ' + h.chapter : '')
@@ -143,18 +171,28 @@ async function search(field: HTMLInputElement) {
     a.append(p)
     results.append(a)
   }
+  if (relevant.length > 30) results.append('仅显示前 30 条全文结果，请缩小搜索范围。')
   if (failed) results.append('全文索引不可用')
   if (!results.childElementCount && !failed) results.append('没有匹配的资源')
 }
 function bind(field: HTMLInputElement) {
   let timer: number
   field.oninput = () => {
+    if (field === input) results.setAttribute('aria-busy', 'true')
     clearTimeout(timer)
     timer = window.setTimeout(() => search(field), 120)
   }
 }
 bind(input)
 if (query) {
+  el('.query').hidden = false
+  el('#reset').onclick = () => {
+    query.value = ''
+    history.replaceState(null, '', location.pathname + location.search)
+    if (filters.length > 1) filters[0].click()
+    else search(query)
+    query.focus()
+  }
   bind(query)
   addEventListener('hashchange', () => search(query))
   search(query)
