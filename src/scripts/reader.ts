@@ -1,4 +1,4 @@
-import { get, list, save, el } from './storage'
+import { get, list, save, el, recentIds, bookmarks } from './storage'
 const root = el('.reader')
 const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a')]
 const ids = links.map((a) => a.hash.slice(1))
@@ -12,25 +12,26 @@ function translate(id: string) {
   return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || 'intro' : id
 }
 const marksKey = key + ':marks'
-const saved = new Set(
-  list(get(marksKey) ? marksKey : legacy + ':marks')
-    .map(translate)
-    .filter((id) => ids.includes(id)),
-)
-if (saved.size && !get(marksKey)) save(marksKey, JSON.stringify([...saved]))
-const resume = el<HTMLAnchorElement>('.resume')
-const last = translate(get(key) || get(legacy))
-if (ids.includes(last)) {
-  resume.hidden = false
-  resume.href = '#' + last
+const pending = new Map<string, boolean>()
+function loadMarks() {
+  const marks = bookmarks(marksKey, ids, list(legacy + ':marks').map(translate))
+  for (const [id, marked] of pending) {
+    if (marked) marks.add(id)
+    else marks.delete(id)
+  }
+  return marks
 }
-const historyKey = 'recent'
-save(
-  historyKey,
-  JSON.stringify(
-    [root.dataset.id, ...list(historyKey).filter((id) => id !== root.dataset.id)].slice(0, 10),
-  ),
-)
+let saved = loadMarks()
+if (saved.size && !list(marksKey).length && list(legacy + ':marks').length)
+  save(marksKey, JSON.stringify([...saved]))
+const resume = el<HTMLAnchorElement>('.resume')
+function syncResume() {
+  const last = translate(get(key) || get(legacy))
+  resume.hidden = !ids.includes(last)
+  if (!resume.hidden) resume.href = '#' + last
+}
+syncResume()
+recentIds(root.dataset.id)
 const menu = el<HTMLDetailsElement>('aside details')
 const mobile = matchMedia('(max-width:800px)')
 const body = el('.body')
@@ -49,8 +50,7 @@ const mode = el('#mode'),
   pager = el('.pager')
 let book = (get(key + ':mode') || root.dataset.layout) === 'book'
 let current = -1
-function select(i: number) {
-  current = i
+function renderMarks(i: number) {
   links.forEach((a, n) => {
     a.classList.toggle('marked', saved.has(ids[n]))
     a.setAttribute('aria-current', n === i ? 'page' : 'false')
@@ -58,6 +58,27 @@ function select(i: number) {
   const marked = saved.has(ids[i])
   bookmark.setAttribute('aria-pressed', String(marked))
   bookmark.textContent = marked ? '已加书签' : '书签'
+  if (pending.has(ids[i])) bookmark.textContent += '（仅本次有效）'
+}
+function syncStorage() {
+  saved = loadMarks()
+  renderMarks(current)
+  syncResume()
+}
+addEventListener('storage', (event) => {
+  if (
+    !event.key ||
+    event.key.startsWith(marksKey + ':') ||
+    [marksKey, key, legacy, legacy + ':marks'].includes(event.key)
+  )
+    syncStorage()
+})
+addEventListener('pageshow', (event) => {
+  if (event.persisted) syncStorage()
+})
+function select(i: number) {
+  current = i
+  renderMarks(i)
   if (i) {
     save(key, ids[i])
     resume.href = '#' + ids[i]
@@ -66,6 +87,7 @@ function select(i: number) {
   const toc = el('.toc')
   toc.scrollTop = links[i].offsetTop - toc.clientHeight / 2
 }
+let requested = -1
 function read() {
   const hash = translate(decodeHash())
   const target = document.getElementById(hash)
@@ -73,6 +95,7 @@ function read() {
     0,
     pages.findIndex((p) => target && p.contains(target)),
   )
+  requested = target ? index : -1
   select(index)
   pages.forEach((p, n) => (p.hidden = book && n !== index))
   mode.textContent = book ? '连续阅读' : '分章阅读'
@@ -96,11 +119,12 @@ function decodeHash() {
 }
 bookmark.onclick = () => {
   const id = ids[current]
-  if (saved.has(id)) saved.delete(id)
-  else saved.add(id)
-  const ok = save(marksKey, JSON.stringify([...saved]))
-  select(current)
-  if (!ok) bookmark.textContent = '仅本次有效'
+  const marked = !saved.has(id)
+  if (save(marksKey + ':' + id, marked ? '1' : '0')) pending.delete(id)
+  else pending.set(id, marked)
+  if (marked) saved.add(id)
+  else saved.delete(id)
+  renderMarks(current)
 }
 mode.onclick = () => {
   book = !book
@@ -112,11 +136,21 @@ function progress() {
   const height = document.documentElement.scrollHeight - innerHeight
   el('.progress').style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
   if (!book) {
+    const top = mobile.matches ? 205 : 165
+    const bottom = height > 0 && scrollY >= height - 1
+    // A short chapter near the end cannot always scroll to the reading line.
+    if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return
+    requested = -1
     const i =
-      height > 0 && scrollY >= height - 1
-        ? pages.length - 1
-        : pages.findLastIndex((p) => p.getBoundingClientRect().top <= (mobile.matches ? 205 : 165))
-    if (i >= 0 && i !== current) select(i)
+      scrollY <= 0
+        ? 0
+        : bottom
+          ? pages.length - 1
+          : Math.max(
+              0,
+              pages.findLastIndex((p) => p.getBoundingClientRect().top <= top),
+            )
+    if (i !== current) select(i)
   }
 }
 const article = el('article')

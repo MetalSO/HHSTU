@@ -23,7 +23,7 @@ draft: true
 
 - 必填字段为 id、title、category、date。日期用带引号的年月日。发布前删除 draft 或设为 false。公开仓库中的草稿仍可被他人查看。
 - layout 默认 article，按章展示使用 book。可选封面写作 `cover: {type: 1, label: 微积分}`，样式编号为 0、1、2。
-- 每个二级标题以空格和 `{#固定标识}` 结束。标识以小写英文字母开头，仅使用小写字母、数字和短横线。保留 intro 和 s 加数字的格式给系统。改标题或调整顺序时保留标识，已有文章的 legacy 与 legacyChapters 用于迁移旧链接，勿按新顺序重排。
+- 二级标题仅用于顶层章节，引用块和列表内请使用三级或更低级标题。每个二级标题以空格和 `{#固定标识}` 结束。标识以小写英文字母开头，仅使用小写字母、数字和短横线。保留 intro、mode、minus、plus、spacing、theme、search 和 s 加数字的格式给系统。改标题或调整顺序时保留标识，已有文章的 legacy 与 legacyChapters 用于迁移旧链接，勿按新顺序重排。
 - 不需要再写一级标题。正文使用 Markdown，图片可用相对路径引用同目录文件。站内文章链接可写成 `[极限](../calculus-review/#limits)`。请勿嵌入原始 HTML。
 - 附件放在 public 下，并在 content/files.json 添加记录，如 `{"id":"math-pdf","category":"高等数学","file":"高等数学/大纲.pdf"}`。在相关文章头部添加 `attachments: [math-pdf]`。未关联的记录仍在首页展示。public 的文件会直接公开。
 - 确认资料允许公开分享，标明作者、来源和授权信息。提交前按 README 运行检查、构建与测试。

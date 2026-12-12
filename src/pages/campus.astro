@@ -78,8 +78,15 @@ const stations = [
 
 <script>
   const choices = document.querySelectorAll<HTMLInputElement>('.choices input')
+  function syncMap() {
+    const selected = [...choices].find((choice) => location.hash === '#' + choice.value)
+    const active = selected ?? choices[0]
+    active.checked = true
+  }
+  syncMap()
+  addEventListener('hashchange', syncMap)
+  addEventListener('pageshow', syncMap)
   for (const choice of choices) {
-    if (location.hash === '#' + choice.value) choice.checked = true
     choice.onchange = () => history.replaceState(null, '', '#' + choice.value)
   }
 

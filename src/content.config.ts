@@ -9,7 +9,7 @@ const library = defineCollection({
     title: z.string().min(1),
     category: z.string().min(1),
     summary: z.string().default(''),
-    date: z.string().regex(/^\d{4}-\d\d-\d\d$/),
+    date: z.iso.date(),
     tags: z.array(z.string()).default([]),
     layout: z.enum(['article', 'book']).default('article'),
     draft: z.boolean().default(false),

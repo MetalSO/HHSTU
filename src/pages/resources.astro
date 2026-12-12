@@ -1,7 +1,7 @@
 ---
 import PageHero from '../components/PageHero.astro'
 import { render } from 'astro:content'
-import { posts, files, categories } from '../lib/catalog'
+import { posts, files, categories, categoryId } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
 import Cover from '../components/Cover.astro'
 const library = await Promise.all(
@@ -46,9 +46,9 @@ const library = await Promise.all(
     <div class="filters categories" role="group" aria-label="资源分类" hidden>
       {['', ...categories].map((category) => (
         <a
-          id={category || 'all'}
+          id={categoryId(category)}
           data-tag={category}
-          href={'#' + (category ? encodeURIComponent(category) : 'all')}
+          href={'#' + encodeURIComponent(categoryId(category))}
         >
           {category || '全部分类'}
         </a>
@@ -73,7 +73,7 @@ const library = await Promise.all(
     <details class="recent" hidden>
       <summary>最近阅读</summary>
       <div></div>
-      <button>清除历史</button>
+      <button title="同时清除阅读位置，保留书签和阅读偏好">清除历史</button>
     </details>
     <div class="grid">
       {posts.map((p) => (

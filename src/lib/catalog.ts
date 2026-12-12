@@ -46,4 +46,10 @@ export const posts = (await getCollection('library'))
       cover: { type: i % 3, label: '学习笔记', ...d.cover, i },
     }
   })
+export function categoryId(name: string) {
+  if (!name) return 'all'
+  return /^(all$|search$|theme$|reset$|category-)|\s/.test(name)
+    ? 'category-' + encodeURIComponent(name)
+    : name
+}
 export const categories = [...new Set([...posts, ...files].map((p) => p.category))]

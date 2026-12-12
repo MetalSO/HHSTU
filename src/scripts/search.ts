@@ -94,26 +94,67 @@ type Result = { data: () => Promise<{ meta: Hit }> }
 function matches(text: string, q: string) {
   return q.split(/\s+/).every((w) => text.toLowerCase().includes(w))
 }
+const versions = new WeakMap<HTMLInputElement, number>()
+function invalidate(field: HTMLInputElement) {
+  const version = (versions.get(field) ?? 0) + 1
+  versions.set(field, version)
+  return version
+}
 async function search(field: HTMLInputElement) {
+  if (field === query) setFiltering(true)
+  const version = invalidate(field)
+  const stale = () => versions.get(field) !== version
   const original = field.value,
     q = original.trim().toLowerCase()
-  let hits: Hit[] = [],
-    failed = false
+  const hits: Hit[] = []
+  let failed = false
+  const directLinks = links.filter((a) => matches(a.textContent || '', q))
+  const direct = new Set(directLinks.map((a) => a.getAttribute('href')))
+  function relevant(h: Hit) {
+    if (!h.chapter) return !direct.has(base + h.path)
+    return (
+      !matches([h.title, h.category, h.tags].join(' '), q) ||
+      q.split(/\s+/).some((word) => matches(h.chapter + ' ' + h.text, word))
+    )
+  }
   const terms = tokens(q)
   if (terms) {
     try {
       const path = base + 'pagefind/pagefind.js'
       const api = await import(/* @vite-ignore */ path)
       const { results }: { results: Result[] } = await api.search(terms)
-      hits = (await Promise.all(results.map(async (r) => (await r.data()).meta))).filter((h) =>
-        matches([h.title, h.category, h.tags, h.chapter, h.text].join(' '), q),
-      )
+      // The resource grid needs every matching article. The dialog needs only 30 plus one.
+      for (let i = 0; i < results.length; i += 6) {
+        if (stale()) return
+        const batch = await Promise.allSettled(
+          results.slice(i, i + 6).map(async (r) => {
+            const h = (await r.data()).meta
+            if (!h || typeof h.text !== 'string') throw Error('Missing search metadata')
+            return h
+          }),
+        )
+        for (const item of batch) {
+          if (item.status === 'rejected') {
+            failed = true
+            continue
+          }
+          const h = item.value
+          if (
+            matches([h.title, h.category, h.tags, h.chapter, h.text].join(' '), q) &&
+            (field === query || relevant(h))
+          )
+            hits.push(h)
+        }
+        if (field === input && hits.length > 30) break
+      }
     } catch {
       failed = true
     }
   }
-  if (original !== field.value) return
+  if (stale() || original !== field.value) return
+  const warning = failed ? (hits.length ? '部分全文结果加载失败' : '全文索引不可用') : ''
   if (field === query) {
+    setFiltering(false)
     const active = tags.find((t) => t.hash === location.hash) || tags[0]
     tags.forEach((t) => {
       if (t === active) t.setAttribute('aria-current', 'true')
@@ -140,21 +181,12 @@ async function search(field: HTMLInputElement) {
     el('.attachments').hidden = !el('.file-row:not([hidden])')
     const count = cards.filter((c) => !c.hidden).length
     el('.empty').hidden = count > 0
-    el('output').textContent = count + ' 项' + (failed ? ' · 全文索引不可用' : '')
+    el('output').textContent = count + ' 项' + (warning ? ' · ' + warning : '')
     return
   }
   results.setAttribute('aria-busy', 'false')
-  results.replaceChildren(...links.filter((a) => matches(a.textContent || '', q)))
-  const direct = new Set([...results.querySelectorAll('a')].map((a) => a.getAttribute('href')))
-  const relevant = hits.filter((h) => {
-    if (!h.chapter) return !direct.has(base + h.path)
-    // Avoid listing every chapter when only the article metadata matched.
-    return (
-      !matches([h.title, h.category, h.tags].join(' '), q) ||
-      q.split(/\s+/).some((word) => matches(h.chapter + ' ' + h.text, word))
-    )
-  })
-  for (const h of relevant.slice(0, 30)) {
+  results.replaceChildren(...directLinks)
+  for (const h of hits.slice(0, 30)) {
     const a = document.createElement('a')
     a.href = base + h.path + '#' + h.anchor
     a.textContent = h.title + (h.chapter ? ' / ' + h.chapter : '')
@@ -172,14 +204,25 @@ async function search(field: HTMLInputElement) {
     a.append(p)
     results.append(a)
   }
-  if (relevant.length > 30) results.append('仅显示前 30 条全文结果，请缩小搜索范围。')
-  if (failed) results.append('全文索引不可用')
+  if (hits.length > 30) results.append('仅显示前 30 条全文结果，请缩小搜索范围。')
+  if (warning) results.append(warning)
   if (!results.childElementCount && !failed) results.append('没有匹配的资源')
+}
+function setFiltering(busy: boolean) {
+  for (const area of [el('.grid'), el('.attachments')]) {
+    area.inert = busy
+    area.setAttribute('aria-busy', String(busy))
+  }
 }
 function bind(field: HTMLInputElement) {
   let timer: number
   field.oninput = () => {
-    if (field === input) results.setAttribute('aria-busy', 'true')
+    invalidate(field)
+    if (field === query) setFiltering(true)
+    if (field === input) {
+      results.setAttribute('aria-busy', 'true')
+      results.replaceChildren()
+    }
     clearTimeout(timer)
     timer = window.setTimeout(() => search(field), 120)
   }

@@ -1,4 +1,4 @@
-import { el, get, list, save } from './storage'
+import { el, get, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
   id: string
@@ -20,12 +20,15 @@ function link(entry: Entry, slug: string) {
 
 function refresh() {
   const marks = library.flatMap((entry) => {
-    const ids = new Set(list('reader:' + entry.id + ':marks'))
+    const ids = bookmarks(
+      'reader:' + entry.id + ':marks',
+      entry.chapters.map((c) => c.slug),
+    )
     return entry.chapters.filter((c) => ids.has(c.slug)).map((c) => link(entry, c.slug))
   })
   saved.querySelector('div')!.replaceChildren(...marks)
   saved.hidden = !marks.length
-  const history = list('recent').flatMap((id) => {
+  const history = recentIds().flatMap((id) => {
     const entry = library.find((p) => p.id === id)
     return entry ? [link(entry, get('reader:' + id))] : []
   })
@@ -34,7 +37,7 @@ function refresh() {
 }
 
 recent.querySelector('button')!.onclick = () => {
-  if (save('recent', '[]')) recent.hidden = true
+  if (clearHistory()) refresh()
   else recent.querySelector('button')!.textContent = '无法清除，请检查浏览器存储权限'
 }
 addEventListener('pageshow', refresh)
