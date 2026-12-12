@@ -1,12 +1,17 @@
 ---
 import '../styles/style.css'
-import { base, categories, posts, files } from '../lib/catalog'
+import { base, posts, files } from '../lib/catalog'
 interface Props {
   title?: string
-  category?: string
   summary?: string
 }
-const { title = '资源中心', category, summary } = Astro.props
+const { title = '资源中心', summary } = Astro.props
+const sections = [
+  ['资源中心', base],
+  ['校园导航', base + 'campus/'],
+  ['新生答疑', base + 'faq/'],
+]
+const current = Astro.url.pathname.startsWith(base + 'read/') ? base : Astro.url.pathname
 ---
 
 <!doctype html>
@@ -47,13 +52,13 @@ const { title = '资源中心', category, summary } = Astro.props
           </button>
         </div>
         <div class="tabs">
-          {['', ...categories].map((c) => (
+          {sections.map(([name, href]) => (
             <a
-              class:list={{ active: category === c }}
-              data-tag={c}
-              href={base + '#' + (c ? encodeURIComponent(c) : 'all')}
+              href={href}
+              class:list={{ active: current === href }}
+              aria-current={current === href ? 'page' : undefined}
             >
-              {c || '资源中心'}
+              {name}
             </a>
           ))}
         </div>

@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content'
-import { posts, files } from '../lib/catalog'
+import { posts, files, categories } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
 import Cover from '../components/Cover.astro'
 const library = await Promise.all(
@@ -56,15 +56,24 @@ const library = await Promise.all(
       <input type="search" placeholder="搜索文章、正文或附件名…" aria-label="筛选资源" />
       <output aria-live="polite" />
     </div>
-    <div class="filters" hidden>
+    <div class="filters categories" role="group" aria-label="资源分类" hidden>
+      {['', ...categories].map((category) => (
+        <a data-tag={category} href={'#' + (category ? encodeURIComponent(category) : 'all')}>
+          {category || '全部分类'}
+        </a>
+      ))}
+    </div>
+    <div class="filters tags" role="group" aria-label="资源标签" hidden>
       <button data-filter="" aria-pressed="true">
         全部标签
       </button>
-      {[...new Set(posts.flatMap((p) => p.tags))].map((tag) => (
-        <button data-filter={tag} aria-pressed="false">
-          {tag}
-        </button>
-      ))}
+      {[...new Set(posts.flatMap((p) => p.tags))]
+        .filter((tag) => !categories.includes(tag))
+        .map((tag) => (
+          <button data-filter={tag} aria-pressed="false">
+            {tag}
+          </button>
+        ))}
     </div>
     <details class="saved" data-library={JSON.stringify(library)} hidden>
       <summary>我的书签</summary>

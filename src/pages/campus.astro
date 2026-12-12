@@ -1,0 +1,243 @@
+---
+import Layout from '../components/Layout.astro'
+import { base } from '../lib/catalog'
+
+const maps = [
+  { id: 'campus', title: '校园地图', hint: '查看校门、教学楼、宿舍和体育场馆。' },
+  {
+    id: 'arrival',
+    title: '新生路线',
+    hint: '红星标示各学部报到处，蓝色箭头标示机动车路线。请以当年迎新通知为准。',
+  },
+  { id: 'services', title: '快递与食堂', hint: '圆圈标示快递站，方框标示食堂。取件请以快递通知为准。' },
+]
+const stations = [
+  ['顺丰', '新 19 号宿舍楼东侧'],
+  ['邮政、京东、中通、极兔', '体育训练中心南侧'],
+  ['圆通', '南一门西侧商业街'],
+  ['申通、韵达', '南四环地铁站 C 口附近'],
+]
+---
+
+<Layout title="校园导航" summary="黄河科技学院校园地图、新生报到路线、快递站点和食堂位置。">
+  <div class="wrap guide">
+    <div class="terminal">
+      <em>~</em>/campus
+    </div>
+    <h1>
+      校园<i>导航</i>
+    </h1>
+    <div class="choices" role="group" aria-label="选择地图">
+      {maps.map(({ id, title }, index) => (
+        <label>
+          <input type="radio" name="map" value={id} checked={index === 0} />
+          {title}
+        </label>
+      ))}
+    </div>
+    {maps.map(({ id, title, hint }) => (
+      <section class={id} aria-label={title}>
+        <div class="bar">
+          <p>{hint}</p>
+          <div class="zoom" hidden>
+            <button aria-label="缩小" disabled>
+              −
+            </button>
+            <button aria-label="重置缩放">100%</button>
+            <button aria-label="放大">+</button>
+          </div>
+          <a href={base + 'maps/' + id + '.jpg'} download={title + '.jpg'}>
+            下载原图 ↓
+          </a>
+        </div>
+        <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'}>
+          <div class="sheet">
+            <img src={base + 'maps/' + id + '.jpg'} alt={'黄河科技学院' + title + '示意图'} />
+          </div>
+        </div>
+        {id === 'services' && (
+          <dl>
+            {stations.map(([name, place]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{place}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<script>
+  const choices = document.querySelectorAll<HTMLInputElement>('.choices input')
+  for (const choice of choices) {
+    if (location.hash === '#' + choice.value) choice.checked = true
+    choice.onchange = () => history.replaceState(null, '', '#' + choice.value)
+  }
+
+  for (const panel of document.querySelectorAll<HTMLElement>('.guide section')) {
+    const controls = panel.querySelector<HTMLElement>('.zoom')!
+    const viewport = panel.querySelector<HTMLElement>('.viewport')!
+    const sheet = panel.querySelector<HTMLElement>('.sheet')!
+    const [minus, reset, plus] = controls.querySelectorAll('button')
+    controls.hidden = false
+    let scale = 1
+    function zoom(next: number) {
+      const ratio = next / scale
+      const x = (viewport.scrollLeft + viewport.clientWidth / 2) * ratio
+      const y = (viewport.scrollTop + viewport.clientHeight / 2) * ratio
+      scale = next
+      sheet.style.width = reset.textContent = scale * 100 + '%'
+      viewport.scrollTo(x - viewport.clientWidth / 2, y - viewport.clientHeight / 2)
+      minus.disabled = scale === 1
+      plus.disabled = scale === 5
+    }
+    minus.onclick = () => zoom(scale - 0.5)
+    reset.onclick = () => zoom(1)
+    plus.onclick = () => zoom(scale + 0.5)
+  }
+</script>
+
+<style>
+  .guide {
+    container-type: inline-size;
+    padding-top: 110px;
+    max-width: 1080px;
+  }
+  h1 {
+    margin: 0 0 24px;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.1;
+  }
+  i {
+    font-style: normal;
+  }
+  .choices,
+  .zoom,
+  .bar {
+    display: flex;
+    align-items: center;
+  }
+  .choices,
+  .zoom {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 4px;
+    width: fit-content;
+  }
+  label {
+    position: relative;
+    padding: 8px 22px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    margin: 0;
+  }
+  label:has(:checked) {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--blue);
+  }
+  section {
+    display: none;
+  }
+  .guide:has([value='campus']:checked) .campus,
+  .guide:has([value='arrival']:checked) .arrival,
+  .guide:has([value='services']:checked) .services {
+    display: block;
+  }
+  .bar {
+    margin: 16px 0;
+    gap: 16px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  p {
+    margin: 0 auto 0 0;
+    color: var(--muted);
+  }
+  a {
+    color: var(--blue);
+  }
+  button {
+    min-width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  button:nth-child(2) {
+    font-size: 14px;
+    width: 60px;
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .viewport {
+    overflow: auto;
+    border-radius: 16px;
+    max-height: max(72vh, 72cqw);
+    background: white;
+    border: 1px solid var(--line);
+  }
+  img {
+    display: block;
+    width: 100%;
+  }
+  /* The supplied route chart is stored sideways. */
+  .arrival .sheet {
+    aspect-ratio: 1794 / 1280;
+    overflow: hidden;
+  }
+  .arrival img {
+    width: auto;
+    height: 100%;
+    transform-origin: top left;
+    transform: rotate(-90deg) translateX(-100%);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  dt {
+    font-weight: bold;
+  }
+  dd {
+    margin: 4px 0;
+    color: var(--muted);
+  }
+  @media (max-width: 700px) {
+    .choices,
+    p {
+      width: 100%;
+    }
+    label {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      padding: 8px 0;
+    }
+    .bar {
+      justify-content: space-between;
+      gap: 12px;
+    }
+    dl {
+      grid-template-columns: 1fr 1fr;
+      font-size: 14px;
+    }
+  }
+</style>

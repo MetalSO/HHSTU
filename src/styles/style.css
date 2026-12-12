@@ -860,7 +860,9 @@ dialog small {
 }
 @media (max-width: 800px) {
   .tabs {
-    max-width: 56%;
+    max-width: none;
+    font-size: clamp(12px, 3.5vw, 14px);
+    gap: clamp(5px, 2vw, 10px);
   }
   .tools button {
     padding: 4px 3px;
@@ -941,6 +943,15 @@ dialog mark {
   flex-wrap: wrap;
   margin-top: 16px;
 }
+.categories a {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+.categories [aria-current] {
+  background: var(--fg);
+  color: var(--bg);
+}
 .filters button {
   font-size: 13px;
   color: var(--muted);
@@ -996,5 +1007,17 @@ button:disabled {
   }
   .card:hover svg {
     transform: none;
+  }
+}
+@media (max-width: 360px) {
+  nav,
+  .start {
+    gap: 4px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  #theme {
+    padding: 0 2px;
   }
 }

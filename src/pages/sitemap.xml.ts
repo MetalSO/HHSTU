@@ -1,6 +1,6 @@
 import { posts, base } from '../lib/catalog'
 export function GET({ site }: { site: URL }) {
-  const urls = [base, ...posts.map((p) => p.url)].map(
+  const urls = [base, base + 'campus/', base + 'faq/', ...posts.map((p) => p.url)].map(
     (url) => `<url><loc>${new URL(url, site)}</loc></url>`,
   )
   return new Response(

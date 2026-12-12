@@ -10,7 +10,7 @@ const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
 let tag = ''
 const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
 if (query && filters.length > 1) {
-  el('.filters').hidden = false
+  el('.tags').hidden = false
   for (const button of filters)
     button.onclick = () => {
       tag = button.dataset.filter!
@@ -114,8 +114,7 @@ async function search(field: HTMLInputElement) {
   if (field === query) {
     const active = tags.find((t) => t.hash === location.hash) || tags[0]
     tags.forEach((t) => {
-      t.classList.toggle('active', t === active)
-      if (t === active) t.setAttribute('aria-current', 'page')
+      if (t === active) t.setAttribute('aria-current', 'true')
       else t.removeAttribute('aria-current')
     })
     const byPath = new Map<string, Hit>()
@@ -186,6 +185,7 @@ function bind(field: HTMLInputElement) {
 bind(input)
 if (query) {
   el('.query').hidden = false
+  el('.categories').hidden = false
   el('#reset').onclick = () => {
     query.value = ''
     history.replaceState(null, '', location.pathname + location.search)

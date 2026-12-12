@@ -138,3 +138,42 @@ test('narrow reader toolbar stays above bookmarked chapter at maximum font size'
   expect(tools!.height).toBeLessThan(60)
   expect(chapter!.y).toBeGreaterThanOrEqual(tools!.y + tools!.height)
 })
+
+test('campus maps on mobile and desktop', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('./')
+    await page.getByRole('link', { name: '校园导航' }).click()
+    await expect(page.locator('.campus img')).toBeVisible()
+    await page.getByRole('radio', { name: '新生路线' }).check()
+    const route = page.locator('.arrival img')
+    await expect(route).toBeVisible()
+    const box = (await route.boundingBox())!
+    expect(box.width / box.height).toBeCloseTo(1794 / 1280)
+    await page.getByRole('button', { name: '放大' }).click()
+    expect((await route.boundingBox())!.width).toBeCloseTo(box.width * 1.5, 0)
+    await page.getByRole('button', { name: '重置缩放' }).click()
+    await page.getByRole('radio', { name: '快递与食堂' }).check()
+    await expect(page.locator('.services img')).toBeVisible()
+    await expect(page.getByText('顺丰')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+})
+
+test('resource categories and freshman FAQ navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./')
+  const tabs = page.locator('.tabs')
+  await expect(tabs.locator('a')).toHaveText(['资源中心', '校园导航', '新生答疑'])
+  expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+  await page.locator('.categories').getByText('毛概').click()
+  await expect(page.locator('.card:visible')).toHaveCount(1)
+  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await page.locator('.categories').getByText('AI').click()
+  await expect(page.locator('.card:visible')).toHaveCount(2)
+  await expect(page.locator('.file-row:visible')).toHaveCount(0)
+  await tabs.getByText('新生答疑').click()
+  await page.getByText('食堂和快递站在哪里？').click()
+  await page.getByText('查看快递与食堂').click()
+  await expect(page.locator('.services img')).toBeVisible()
+})
