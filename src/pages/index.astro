@@ -1,4 +1,5 @@
 ---
+import PageHero from '../components/PageHero.astro'
 import { render } from 'astro:content'
 import { posts, files, categories } from '../lib/catalog'
 import Layout from '../components/Layout.astro'
@@ -20,24 +21,10 @@ const library = await Promise.all(
 ---
 
 <Layout>
-  <div class="hero">
-    <div class="wrap">
-      <div class="water" aria-hidden="true">
-        资源中心
-      </div>
-      <div class="terminal">
-        <em>~</em>/resources
-      </div>
-      <div class="tag">资源中心</div>
-      <h1>
-        课程资料与<i>技术文章</i>
-      </h1>
-      <p>
-        {posts.length} 篇文章　/　{library.reduce((sum, p) => sum + p.chapters.length - 1, 0)}{' '}
-        个章节　/　{files.length} 份附件
-      </p>
-    </div>
-  </div>
+  <PageHero path="resources" label="资源中心" title="课程资料与" accent="技术文章">
+    {posts.length} 篇文章　/　{library.reduce((sum, p) => sum + p.chapters.length - 1, 0)}{' '}
+    个章节　/　{files.length} 份附件
+  </PageHero>
   <div class="wrap shelf">
     <div class="query" hidden>
       <span aria-hidden="true">

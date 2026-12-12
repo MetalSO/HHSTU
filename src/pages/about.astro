@@ -1,0 +1,47 @@
+---
+import Layout from '../components/Layout.astro'
+import PageHero from '../components/PageHero.astro'
+---
+
+<Layout title="关于" summary="联系 HHSTU 作者 MetalSO，反馈疑问与建议。">
+  <PageHero path="about" label="关于本站" title="关于" accent="HHSTU">
+    这里整理了黄河科技学院的课程资料、技术文章和校园生活指南。
+  </PageHero>
+  <div class="wrap contacts">
+    <a href="mailto:oweo0@qq.com"><span>疑问与建议</span><strong>oweo0@qq.com</strong></a>
+    <a href="https://metalso.github.io/about/"><span>关于作者</span><strong>了解 MetalSO</strong></a>
+    <a href="https://github.com/MetalSO"><span>作者 GitHub 主页</span><strong>@MetalSO</strong></a>
+  </div>
+</Layout>
+
+<style>
+  .contacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    padding: 32px 0 64px;
+  }
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+  }
+  a:hover, a:focus-visible {
+    border-color: var(--blue);
+  }
+  span {
+    grid-column: 1 / -1;
+    color: var(--muted);
+  }
+  strong, a::after {
+    font-size: 19px;
+  }
+  a::after {
+    content: '↗';
+    color: var(--blue);
+  }
+</style>

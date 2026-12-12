@@ -1,4 +1,5 @@
 ---
+import PageHero from '../components/PageHero.astro'
 import Layout from '../components/Layout.astro'
 import { base } from '../lib/catalog'
 
@@ -51,13 +52,10 @@ const groups = [
 ---
 
 <Layout title="新生答疑" summary="黄河科技学院新生报到、住宿、用餐和快递取件常见问题。">
+  <PageHero path="faq" label="新生答疑" title="新生" accent="答疑">
+    了解报到、住宿、用餐和取快递的常见问题。
+  </PageHero>
   <div class="wrap faq">
-    <div class="terminal">
-      <em>~</em>/faq
-    </div>
-    <h1>
-      新生<i>答疑</i>
-    </h1>
     {groups.map(({ title, items }) => (
       <section>
         <h2>{title}</h2>
@@ -77,16 +75,8 @@ const groups = [
 
 <style>
   .faq {
-    padding: 110px 0 60px;
+    padding: 0 0 60px;
     max-width: 960px;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(34px, 5vw, 56px);
-    line-height: 1.1;
-  }
-  i {
-    font-style: normal;
   }
   section {
     display: grid;

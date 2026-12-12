@@ -167,7 +167,7 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
   const tabs = page.locator('.tabs')
-  await expect(tabs.locator('a')).toHaveText(['资源中心', '校园导航', '新生答疑'])
+  await expect(tabs.locator('a')).toHaveText(['资源中心', '校园导航', '新生答疑', '关于'])
   expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
   await page.locator('.categories').getByText('毛概').click()
   await expect(page.locator('.card:visible')).toHaveCount(1)
@@ -179,4 +179,22 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   await page.getByText('食堂和快递站在哪里？').click()
   await page.getByText('查看快递与食堂').click()
   await expect(page.locator('.services img')).toBeVisible()
+})
+
+test('about links and page headers', async ({ page }) => {
+  await page.setViewportSize({ width: 801, height: 640 })
+  await page.goto('./')
+  await expect(page.locator('#search')).toBeVisible()
+  const search = (await page.locator('#search').boundingBox())!
+  expect(search.x + search.width).toBeLessThan((await page.locator('.tabs').boundingBox())!.x)
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const name of ['校园导航', '新生答疑', '关于']) {
+    await page.locator('.tabs').getByText(name).click()
+    await expect(page.locator('.hero .tag')).toContainText(name)
+    await expect(page.locator('.tabs [aria-current]')).toHaveText(name)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  }
+  await expect(page.getByRole('link', { name: /疑问与建议/ })).toHaveAttribute('href', 'mailto:oweo0@qq.com')
+  await expect(page.getByRole('link', { name: /关于作者/ })).toHaveAttribute('href', 'https://metalso.github.io/about/')
+  await expect(page.getByRole('link', { name: /作者 GitHub/ })).toHaveAttribute('href', 'https://github.com/MetalSO')
 })

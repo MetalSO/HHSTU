@@ -1,0 +1,19 @@
+---
+interface Props {
+  path: string
+  label: string
+  title: string
+  accent: string
+}
+const { path, label, title, accent } = Astro.props
+---
+
+<div class="hero">
+  <div class="wrap">
+    <div class="water" aria-hidden="true">{label}</div>
+    <div class="terminal"><em>~</em>/{path}</div>
+    <div class="tag">{label}</div>
+    <h1>{title}<i>{accent}</i></h1>
+    <p><slot /></p>
+  </div>
+</div>
