@@ -215,6 +215,9 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
   await page.goto('./')
   for (const width of [320, 375, 401, 601, 768, 801, 981, 1101, 1440]) {
     await page.setViewportSize({ width, height: 800 })
+    await page.locator('nav').evaluate(async nav => {
+      await Promise.all(nav.getAnimations().map(animation => animation.finished))
+    })
     const tabs = page.locator('.tabs')
     const box = (await tabs.boundingBox())!
     const search = (await page.locator('#search').boundingBox())!
@@ -223,7 +226,9 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     expect(await tabs.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
-  await expect(page.locator('.home a')).toHaveCount(0)
+  await expect(page.locator('.hero .landscape')).toBeVisible()
+  await expect(page.locator('.logo img')).toHaveAttribute('src', /cat\.png$/)
+  await expect(page.locator('.hero a')).toHaveCount(0)
   await page.mouse.move(240, 180)
   await expect(page.locator('.halo')).toHaveClass(/lit/)
   await page.locator('#theme').click()

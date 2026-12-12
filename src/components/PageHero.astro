@@ -9,11 +9,41 @@ const { path, label, title, accent } = Astro.props
 ---
 
 <div class="hero">
-  <div class="wrap">
-    <div class="water" aria-hidden="true">{label}</div>
+  <div class:list={['wrap', { illustrated: Astro.slots.has('art') }]}>
+    <slot name="art"><div class="water" aria-hidden="true">{label}</div></slot>
     <div class="terminal"><em>~</em>/{path}</div>
     <div class="tag">{label}</div>
     <h1>{title}<i>{accent}</i></h1>
     <p><slot /></p>
   </div>
 </div>
+
+<style>
+  .illustrated p {
+    max-width: 47%;
+  }
+  .illustrated :global(.landscape) {
+    position: absolute;
+    bottom: 0;
+    right: -2%;
+    width: min(56%, 560px);
+    z-index: -1;
+    mask-image: linear-gradient(90deg, transparent, black 18%, black 88%, transparent);
+  }
+  :global(.dark) .illustrated :global(.landscape) {
+    filter: brightness(0.7);
+  }
+  @media (max-width: 800px) {
+    .hero .illustrated {
+      padding-bottom: calc(100vw * 400 / 840 + 16px);
+    }
+    .illustrated p {
+      max-width: none;
+    }
+    .illustrated :global(.landscape) {
+      left: -5vw;
+      width: 100vw;
+      mask-image: none;
+    }
+  }
+</style>
