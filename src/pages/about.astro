@@ -1,34 +1,92 @@
 ---
+import Button from '../components/Button.astro'
 import Layout from '../components/Layout.astro'
-import PageHero from '../components/PageHero.astro'
+import Story from '../components/Story.astro'
 import { base, posts } from '../lib/catalog'
 ---
 
 <Layout title="关于" summary="认识 HHSTU 维护者 MetalSO，按时间浏览课程笔记与技术文章。">
-  <PageHero path="about" label="关于本站" title="我是 " accent="MetalSO">
-    我在这里整理黄河科技学院的校园指南、课程资料和 AI 学习笔记。
-    <div slot="actions" class="page-actions">
-      <a href={base + 'contact/'}>联系我 ↗</a>
-      <a href="https://metalso.github.io/about/">关于作者 ↗</a>
-    </div>
-  </PageHero>
-  <div class="wrap">
-    <section class="profile">
-      <div><small>01 / HHSTU</small><h2>为什么做这个站？</h2></div>
-      <div>
-        <p>刚到学校，想知道从哪个门进、去哪儿报到。到了期末，又想找齐一门课的复习大纲和课件。我把这些经常要找的信息放在了一起。</p>
-        <p>校园指南按地点和问题整理，资源中心按课程和主题分类。这里也收录了一些技术文章，记录怎么给 AI 分配任务、检查结果。</p>
+  <Story>
+    <section class="hero opening bio">
+      <div class="wrap intro">
+        <div>
+          <div class="tag">关于我 / ABOUT</div>
+          <h1>
+            你好，我是 <i>SO</i>
+          </h1>
+          <p>来自河南驻马店，读网络空间安全专业。平时研究 AI 智能体，也用虚幻引擎做游戏。</p>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <img src={base + 'cat.png'} alt="" />
+        </div>
+      </div>
+      <div class="wrap baseline">
+        <span>MetalSO / HHSTU</span>
+        <span>
+          <time id="beijing"></time> 北京时间
+        </span>
       </div>
     </section>
-    <div class="section-heading"><h2>发布记录</h2><a href={base + 'resources/'}>全部资源 →</a></div>
-    <section aria-label="发布记录" class="entries">
-      {posts.map(post => (
-        <a href={post.url}>
-          <time datetime={post.date}>{post.date}</time>
-          <div><small>{post.category}</small><h3>{post.title}</h3><p>{post.summary}</p></div>
-          <span aria-hidden="true">↗</span>
-        </a>
-      ))}
+    <div class="wrap">
+      <section class="memo" data-enter>
+        <div>
+          <small>01 / 个人档案</small>
+          <h2>代码与日常</h2>
+          <a href="https://metalso.github.io/about/">关于作者 ↗</a>{' '}
+          <a href="https://github.com/MetalSO">GitHub ↗</a>
+        </div>
+        <div>
+          <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
+          <p>
+            我在尝试让 AI 帮忙制定学习计划，也在给不同场景搭建智能体。偶尔还会写点好玩的，比如用
+            TypeScript 做的桌面宠物 <a href="https://github.com/MetalSO/XiaoXiaoPet">XiaoXiaoPet ↗</a>。
+          </p>
+          <p>
+            离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。如果你也在黄科大，希望这份指南能帮你找到报到的路，或者期末前急着找的那份课件。
+          </p>
+        </div>
+      </section>
+    </div>
+    <section class="archive" aria-label="发布记录">
+      <div class="wrap">
+        <small>02 / 发布记录</small>
+        <h2>
+          写作<i>时间线</i>
+        </h2>
+        <div class="chronology">
+          {posts.map((post) => (
+            <div data-enter>
+              <a href={post.url}>
+                <time datetime={post.date}>{post.date.replaceAll('-', ' / ')}</time>
+                <h3>{post.title}</h3>
+                <p>{post.summary}</p>
+                <strong>
+                  {post.category} <span>↗</span>
+                </strong>
+              </a>
+            </div>
+          ))}
+        </div>
+        <a href={base + 'resources/'}>查看全部资源 →</a>
+      </div>
     </section>
-  </div>
+    <section class="wrap outro" data-enter>
+      <div>
+        <small>03 / 联系方式</small>
+        <h2>一起补充这份指南。</h2>
+      </div>
+      <Button variant="primary" size="lg" href={base + 'contact/'}>
+        联系我 ↗
+      </Button>
+    </section>
+  </Story>
 </Layout>
+<script>
+  const clock = document.querySelector('#beijing')!
+  const format = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', timeStyle: 'medium' })
+  function tick() {
+    clock.textContent = format.format(new Date())
+  }
+  tick()
+  setInterval(tick, 1000)
+</script>
