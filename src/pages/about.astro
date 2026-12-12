@@ -18,6 +18,14 @@ import { base, posts } from '../lib/catalog'
             我是 <Rise text="MetalSO" />
           </h1>
           <p>来自河南驻马店，读网络空间安全专业。平时研究 AI 智能体，也用虚幻引擎做游戏。</p>
+          <div class="author-links">
+            <Button variant="primary" size="lg" href="https://metalso.github.io/about/">
+              关于作者 <span aria-hidden="true">↗</span>
+            </Button>
+            <Button size="lg" href="https://github.com/MetalSO">
+              GitHub 主页 <span aria-hidden="true">↗</span>
+            </Button>
+          </div>
         </div>
         <div class="orbit" aria-hidden="true">
           <img src={base + 'cat.png'} alt="" />
@@ -41,8 +49,6 @@ import { base, posts } from '../lib/catalog'
           <div class="steps" aria-hidden="true">
             <span id="step">01</span> / 04
           </div>
-          <a href="https://metalso.github.io/about/">关于作者 ↗</a>{' '}
-          <a href="https://github.com/MetalSO">GitHub ↗</a>
         </div>
         <div class="passages">
           <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
@@ -113,6 +119,65 @@ import { base, posts } from '../lib/catalog'
   setInterval(tick, 1000)
 </script>
 <style>
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  @media (max-width: 400px) {
+    .author-links :global(.btn) {
+      --inset: 12px;
+      font-size: 14px;
+    }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  @keyframes extend {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro p,
+    .author-links {
+      animation: enter 480ms ease-out 100ms backwards;
+    }
+    .author-links {
+      animation-delay: 220ms;
+    }
+    .baseline {
+      animation: extend 650ms ease-out 260ms backwards;
+    }
+    .author-links span {
+      transition: translate 180ms ease-out;
+    }
+    .author-links :global(a:is(:hover, :focus-visible)) span {
+      translate: 2px -2px;
+    }
+    @supports (animation-timeline: view()) {
+      .passages > *,
+      .chronology > div,
+      .outro {
+        animation: enter auto ease-out backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 65%;
+      }
+      .archive h2 :global(.rise svg),
+      .memo h2 :global(.rise svg) {
+        animation: extend auto ease-out backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 24%;
+      }
+    }
+  }
   .memo > div:first-child {
     position: sticky;
     top: 126px;

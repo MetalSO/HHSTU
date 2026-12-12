@@ -205,7 +205,9 @@ test('about links and page headers', async ({ page }) => {
     await expect(page.locator('.tabs [aria-current]')).toHaveText(name)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   }
-  await expect(page.getByRole('link', { name: /关于作者/ })).toHaveAttribute('href', 'https://metalso.github.io/about/')
+  const intro = page.locator('.bio .intro')
+  await expect(intro.getByRole('link', { name: '关于作者' })).toHaveAttribute('href', 'https://metalso.github.io/about/')
+  await expect(intro.getByRole('link', { name: 'GitHub 主页' })).toHaveAttribute('href', 'https://github.com/MetalSO')
   await expect(page.locator('.chronology time').first()).toBeVisible()
   await page.locator('.tabs').getByText('联系方式').click()
   await expect(page.locator('.tabs [aria-current]')).toHaveText('联系方式')
