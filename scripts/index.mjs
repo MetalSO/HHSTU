@@ -4,14 +4,14 @@ import { load } from 'cheerio'
 import * as pagefind from 'pagefind'
 import { tokens } from '../src/lib/tokens.mjs'
 const html = (path) => load(readFileSync('dist/' + path + 'index.html', 'utf8'))
-const home = html('')
-const base = home('body').attr('data-base')
+const library = html('resources/')
+const base = library('body').attr('data-base')
 const { index, errors } = await pagefind.createIndex()
 if (errors.length) throw Error(errors.join('\n'))
-const pages = new Map([['', home]])
+const pages = new Map([['', html('')], ['resources/', library]])
 const resources = []
-for (const card of home('.card').toArray()) {
-  const path = home(card).attr('href').slice(base.length)
+for (const card of library('.card').toArray()) {
+  const path = library(card).attr('href').slice(base.length)
   const $ = html(path)
   pages.set(path, $)
   const root = $('.reader')
@@ -33,8 +33,8 @@ for (const card of home('.card').toArray()) {
     )
   }
   const title = $('h1').text()
-  const category = home(card).attr('data-category')
-  const tags = JSON.parse(home(card).attr('data-tags')).join(' ')
+  const category = library(card).attr('data-category')
+  const tags = JSON.parse(library(card).attr('data-tags')).join(' ')
   resources.push({ path, title, category, tags })
   let chapter = '',
     anchor = 'intro',
@@ -59,11 +59,11 @@ for (const card of home('.card').toArray()) {
   }
   await add()
 }
-for (const link of home('.file-row').toArray()) {
+for (const link of library('.file-row').toArray()) {
   resources.push({
-    path: home(link).attr('href').slice(base.length),
-    category: home(link).attr('data-category'),
-    title: home(link).find('div').clone().children().remove().end().text(),
+    path: library(link).attr('href').slice(base.length),
+    category: library(link).attr('data-category'),
+    title: library(link).find('div').clone().children().remove().end().text(),
   })
 }
 for (const [path, $] of pages) {
@@ -96,4 +96,4 @@ const result = await index.writeFiles({ outputPath: 'dist/pagefind' })
 if (result.errors.length) throw Error(result.errors.join('\n'))
 await index.deleteIndex()
 await pagefind.close()
-console.log('Checked links and indexed', pages.size - 1, 'articles')
+console.log('Checked links and indexed', pages.size - 2, 'articles')

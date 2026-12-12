@@ -7,12 +7,13 @@ interface Props {
 }
 const { title = '资源中心', summary } = Astro.props
 const sections = [
-  ['资源中心', base],
+  ['主页', base],
+  ['资源中心', base + 'resources/'],
   ['校园导航', base + 'campus/'],
   ['新生答疑', base + 'faq/'],
   ['关于', base + 'about/'],
 ]
-const current = Astro.url.pathname.startsWith(base + 'read/') ? base : Astro.url.pathname
+const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resources/' : Astro.url.pathname
 ---
 
 <!doctype html>

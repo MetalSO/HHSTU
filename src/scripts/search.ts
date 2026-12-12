@@ -24,7 +24,9 @@ el('#search').hidden = false
 el('.back-top').onclick = (event) => {
   event.preventDefault()
   window.scrollTo(0, 0)
-  el('.logo').focus({ preventScroll: true })
+  const logo = el('.logo')
+  const target = logo.offsetWidth ? logo : el('.tabs a')
+  target.focus({ preventScroll: true })
 }
 function theme(dark: boolean) {
   el('#theme').setAttribute('aria-pressed', String(dark))

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
 test('search Chinese text and open chapter', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('resources/')
   await page.getByLabel('筛选资源').fill('社会主义改造')
   await expect(page.locator('.card:visible')).toHaveCount(1)
   await page.locator('#search').click()
@@ -50,7 +50,7 @@ test('blocked storage does not prevent reading', async ({ page }) => {
 test('history, PDF and attachments', async ({ page }) => {
   await page.goto('read/final-review/#chapter-two')
   await expect(page.locator('#chapter-two')).toBeInViewport()
-  await page.locator('.logo').click()
+  await page.locator('.return').click()
   await page.locator('.recent summary').click()
   await expect(page.locator('.recent a')).toHaveAttribute('href', /final-review\/#chapter-two$/)
   const pdf = page.getByText('预览')
@@ -63,7 +63,7 @@ test('history, PDF and attachments', async ({ page }) => {
   expect((await download).suggestedFilename()).toContain('.pptx')
 })
 test('filter by tag and reset', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('resources/')
   await page.getByRole('button', { name: '智能体', exact: true }).click()
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
@@ -87,7 +87,7 @@ test('search inside a book and return to the top without losing the chapter', as
 test('bookmarks survive navigation and can be removed', async ({ page }) => {
   await page.goto('read/final-review/#exam')
   await page.locator('.bookmark').click()
-  await page.locator('.logo').click()
+  await page.locator('.return').click()
   await page.locator('.saved summary').click()
   await page.locator('.saved a').click()
   await expect(page.locator('#exam')).toBeInViewport()
@@ -139,10 +139,20 @@ test('narrow reader toolbar stays above bookmarked chapter at maximum font size'
   expect(chapter!.y).toBeGreaterThanOrEqual(tools!.y + tools!.height)
 })
 
+test('home shortcuts open the selected map and course', async ({ page }) => {
+  await page.goto('./')
+  await page.getByText('新生报到路线', { exact: true }).click()
+  await expect(page.locator('.arrival img')).toBeVisible()
+  await page.locator('.logo').click()
+  await page.getByText('公共课复习', { exact: true }).click()
+  await expect(page.locator('.card:visible')).toHaveCount(1)
+  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+})
+
 test('campus maps on mobile and desktop', async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 812 })
-    await page.goto('./')
+    await page.goto('resources/')
     await page.getByRole('link', { name: '校园导航' }).click()
     await expect(page.locator('.campus img')).toBeVisible()
     await page.getByRole('radio', { name: '新生路线' }).check()
@@ -167,8 +177,10 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
   const tabs = page.locator('.tabs')
-  await expect(tabs.locator('a')).toHaveText(['资源中心', '校园导航', '新生答疑', '关于'])
+  await expect(tabs.locator('a')).toHaveText(['主页', '资源中心', '校园导航', '新生答疑', '关于'])
   expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
+  await expect(tabs.locator('[aria-current]')).toHaveText('主页')
+  await tabs.getByText('资源中心').click()
   await page.locator('.categories').getByText('毛概').click()
   await expect(page.locator('.card:visible')).toHaveCount(1)
   await expect(page.locator('.file-row:visible')).toHaveCount(2)
@@ -183,12 +195,12 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
 
 test('about links and page headers', async ({ page }) => {
   await page.setViewportSize({ width: 801, height: 640 })
-  await page.goto('./')
+  await page.goto('resources/')
   await expect(page.locator('#search')).toBeVisible()
   const search = (await page.locator('#search').boundingBox())!
   expect(search.x + search.width).toBeLessThan((await page.locator('.tabs').boundingBox())!.x)
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const name of ['校园导航', '新生答疑', '关于']) {
+  for (const name of ['主页', '校园导航', '新生答疑', '关于']) {
     await page.locator('.tabs').getByText(name).click()
     await expect(page.locator('.hero .tag')).toContainText(name)
     await expect(page.locator('.tabs [aria-current]')).toHaveText(name)
