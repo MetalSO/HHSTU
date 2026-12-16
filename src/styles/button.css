@@ -1,103 +1,23 @@
-.btn {
-  --height: var(--control);
-  --inset: var(--space-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  gap: 6px;
-  min-height: max(var(--height), var(--touch-min, 0px));
-  padding: 4px var(--inset);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-weight: 500;
-  line-height: 1.35;
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn-sm {
-  --height: 34px;
-  --inset: 11px;
-  font-size: var(--text-sm);
-}
-.btn-lg {
-  --height: 46px;
-  --inset: 21px;
-  font-weight: 700;
-}
-.btn-primary,
-.btn[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--paper);
-}
-.btn-contrast,
-.btn[aria-current='true'] {
-  background: var(--fg);
-  color: var(--bg);
-}
-.btn-secondary {
-  background: var(--paper);
-  border-color: var(--line);
-}
-.btn-outline {
-  color: var(--muted);
-  border-color: var(--line);
-}
-.btn-ghost {
-  --inset: 8px;
-  color: var(--accent);
-}
-.btn-icon {
-  --inset: 0px;
-  width: max(var(--height), var(--touch-min, 0px));
-  flex-shrink: 0;
-  font-size: 20px;
-  line-height: 1;
-}
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-@media (forced-colors: active) {
-  .btn:is([aria-pressed='true'], [aria-current='true']) {
-    border: 2px solid Highlight;
-    text-decoration: underline;
-  }
-}
+.btn { --height: var(--control); --inset: var(--space-md); display: inline-flex; align-items: center; justify-content: center;
+  vertical-align: middle; gap: 6px; min-height: max(var(--height), var(--touch-min, 0px)); padding: 4px var(--inset);
+  border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--fg); font: inherit;
+  font-weight: 500; line-height: 1.35; text-decoration: none; cursor: pointer }
+.btn-sm { --height: 34px; --inset: 11px; font-size: var(--text-sm) }
+.btn-lg { --height: 46px; --inset: 21px; font-weight: 700 }
+.btn-primary, .btn[aria-pressed='true'] { background: var(--accent); color: var(--paper) }
+.btn-contrast, .btn[aria-current='true'] { background: var(--fg); color: var(--bg) }
+.btn-secondary { background: var(--paper); border-color: var(--line) }
+.btn-outline { color: var(--muted); border-color: var(--line) }
+.btn-ghost { --inset: 8px; color: var(--accent) }
+.btn-icon { --inset: 0px; width: max(var(--height), var(--touch-min, 0px)); flex-shrink: 0; font-size: 20px; line-height: 1 }
+.btn:disabled { opacity: 0.45; cursor: not-allowed }
+@media (forced-colors: active) { .btn:is([aria-pressed='true'], [aria-current='true']) { border: 2px solid Highlight; text-decoration: underline } }
 @media (hover: hover) {
-  .btn:not(:disabled):hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, var(--paper));
-  }
-  .btn:is(.btn-primary, .btn-contrast, [aria-pressed='true'], [aria-current='true']):hover:not(
-      :disabled
-    ) {
-    background: color-mix(in srgb, var(--accent) 65%, var(--fg));
-    color: var(--paper);
-  }
+  .btn:not(:disabled):hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)) }
+  .btn:is(.btn-primary, .btn-contrast, [aria-pressed='true'], [aria-current='true']):hover:not( :disabled ) { background: color-mix(in srgb, var(--accent) 65%, var(--fg)); color: var(--paper) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn {
-    transition:
-      background-color 160ms,
-      color 160ms,
-      border-color 160ms,
-      box-shadow 180ms ease-out,
-      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (hover: hover) {
-    .btn:hover:not(:disabled) {
-      transform: var(--btn-hover, translateY(-2px));
-      box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent);
-    }
-  }
-  .btn:active:not(:disabled) {
-    transform: var(--btn-press, translateY(1px) scale(0.98));
-    box-shadow: none;
-    transition-duration: 80ms;
-  }
+  .btn { transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms ease-out, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1) }
+  @media (hover: hover) { .btn:hover:not(:disabled) { transform: var(--btn-hover, translateY(-2px)); box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent) } }
+  .btn:active:not(:disabled) { transform: var(--btn-press, translateY(1px) scale(0.98)); box-shadow: none; transition-duration: 80ms }
 }

@@ -1,16 +1,12 @@
 ---
 import Button from '../../components/Button.astro'
-import { render } from 'astro:content'
-import { posts, base } from '../../lib/catalog'
+import { posts, base, renderPost } from '../../lib/catalog'
 import Layout from '../../components/Layout.astro'
 export function getStaticPaths() {
   return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
 }
 const { p } = Astro.props
-const { Content, headings } = await render(p.entry)
-const chapters = headings.filter((h) => h.depth === 2)
-for (const key of p.legacyChapters)
-  if (!chapters.some((h) => h.slug === key)) throw Error('Missing legacy chapter ' + key)
+const { Content, chapters } = await renderPost(p)
 ---
 
 <Layout {...p}>
@@ -20,14 +16,7 @@ for (const key of p.legacyChapters)
     <span>{p.category} · {chapters.length} 章</span>
     <h1>{p.title}</h1>
   </div>
-  <div
-    class="wrap reader"
-    data-id={p.id}
-    data-published={posts.map(post => post.id).join(",")}
-    data-layout={p.layout}
-    data-legacy={p.legacy}
-    data-map={p.legacyChapters.join(',')}
-  >
+  <div class="wrap reader" data-id={p.id} data-published={posts.map(post => post.id).join(",")} data-layout={p.layout} data-legacy={p.legacy} data-map={p.legacyChapters.join(',')}>
     <aside>
       <details open>
         <summary>书籍目录</summary>
@@ -45,41 +34,25 @@ for (const key of p.legacyChapters)
     <article>
       <div class="paper">
         <div class="tools" role="group" aria-label="阅读设置" hidden>
-          <Button variant="ghost" size="sm" class="bookmark" aria-pressed="false">
-            书签
-          </Button>
+          <Button variant="ghost" size="sm" class="bookmark" aria-pressed="false">书签</Button>
           <Button variant="ghost" size="sm" id="mode"></Button>
-          <Button variant="ghost" size="sm" id="minus" aria-label="缩小字号">
-            A−
-          </Button>
-          <Button variant="ghost" size="sm" id="plus" aria-label="放大字号">
-            A+
-          </Button>
+          <Button variant="ghost" size="sm" id="minus" aria-label="缩小字号">A−</Button>
+          <Button variant="ghost" size="sm" id="plus" aria-label="放大字号">A+</Button>
           <Button variant="ghost" size="sm" id="spacing" aria-pressed="false">行距</Button>
         </div>
         <div id="intro">
-          <a class="resume" hidden>
-            继续上次阅读
-          </a>
+          <a class="resume" hidden>继续上次阅读</a>
           {chapters.length > 0 && (
-            <Button variant="primary" href={'#' + chapters[0].slug}>
-              开始阅读 · {chapters[0].text}
-            </Button>
+            <Button variant="primary" href={'#' + chapters[0].slug}>开始阅读 · {chapters[0].text}</Button>
           )}
           {p.downloads.length > 0 && (
             <div class="files">
               <h3>附件</h3>
-              {p.downloads.map((f) => (
-                <a download href={f.url}>
-                  ↓ {f.name}
-                </a>
-              ))}
+              {p.downloads.map((f) => <a download href={f.url}>↓ {f.name}</a>)}
             </div>
           )}
         </div>
-        <div class="body" data-pagefind-body>
-          <Content />
-        </div>
+        <div class="body" data-pagefind-body><Content /></div>
         <div class="pager" hidden>
           <a>← 上一章</a>
           <a href="#intro">介绍</a>

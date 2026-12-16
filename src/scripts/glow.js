@@ -20,9 +20,7 @@ if (
     halo.classList.add('lit')
     water?.classList.add('lit')
   }
-  function update() {
-    if (x !== undefined && !frame) frame = requestAnimationFrame(paint)
-  }
+  function update() { if (x !== undefined && !frame) frame = requestAnimationFrame(paint) }
   function hide() {
     cancelAnimationFrame(frame)
     frame = 0

@@ -13,20 +13,14 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   <form role="search" aria-label="文章" hidden>
     <select class="choice" aria-label="文章主题">
       <option value="">全部文章</option>
-      {topics.map((topic) => (
-        <option>{topic}</option>
-      ))}
+      {topics.map((topic) => <option>{topic}</option>)}
     </select>
     <input type="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签" />
     <button type="submit">搜索</button>
   </form>
   <div class="article-list">
     {posts.map((p) => (
-      <div
-        class="entry"
-        data-category={p.category}
-        data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}
-      >
+      <div class="entry" data-category={p.category} data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}>
         <span class="year">{p.date.slice(0, 4)}</span>
         <div>
           <div class="byline">
@@ -34,19 +28,13 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
             <b aria-hidden="true"></b>
             {p.cover.label}
           </div>
-          <h3>
-            <a href={p.url}>{p.title}</a>
-          </h3>
+          <h3><a href={p.url}>{p.title}</a></h3>
           <div>{p.tags.join(' · ')}</div>
           <time datetime={p.date}>{date.format(new Date(p.date))}</time>
           <p>{p.summary.match(/^.*?[。！？]/)?.[0] ?? p.summary}</p>
           <div class="actions">
-            <a href={p.url}>
-              阅读全文 <span>↗</span>
-            </a>
-            <button type="button" hidden>
-              同主题文章 <span>↗</span>
-            </button>
+            <a href={p.url}>阅读全文 <span>↗</span></a>
+            <button type="button" hidden>同主题文章 <span>↗</span></button>
           </div>
         </div>
       </div>
@@ -98,187 +86,41 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   filter()
 </script>
 <style>
-  #articles {
-    padding: clamp(58px, 7vw, 120px) 0;
-  }
-  #articles h2 {
-    font-size: clamp(30px, 3vw, 38px);
-    margin: 0 0 20px;
-  }
-  #articles > div > p {
-    font-size: 16px;
-  }
-  form {
-    display: grid;
-    grid-template-columns: auto minmax(0, 320px) auto;
-    justify-content: start;
-    gap: 9px;
-    margin: 32px 0 40px;
-  }
-  input,
-  form button {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0 13px;
-    height: 50px;
-    min-width: 0;
-    font-size: 14px;
-  }
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-  form button {
-    border-radius: 30px;
-    padding: 0 20px;
-    background: transparent;
-    border-color: color-mix(in srgb, var(--fg) 24%, transparent);
-  }
-  form button:hover {
-    background: var(--fg);
-    color: var(--bg);
-  }
-  .article-list {
-    counter-reset: entry;
-    border-top: 1px solid var(--line);
-  }
-  .entry {
-    counter-increment: entry;
-    display: grid;
-    grid-template-columns: 10% minmax(0, 1fr) 10%;
-    position: relative;
-    isolation: isolate;
-    padding: 36px 0 44px;
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-    line-height: 1.85;
-    color: var(--muted);
-    overflow-wrap: anywhere;
-  }
-  .entry:before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--tint);
-    border-radius: 14px;
-    opacity: 0;
-  }
-  .entry:after {
-    content: counter(entry, decimal-leading-zero);
-    justify-self: end;
-    font: bold clamp(46px, 5.3vw, 70px)/1 Arial;
-    letter-spacing: -0.065em;
-    color: transparent;
-    -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 25%, transparent);
-  }
-  .year {
-    font: 15px/1.8 monospace;
-    color: var(--accent);
-  }
-  .byline {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .byline b {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.4;
-  }
-  .entry h3 {
-    text-wrap: balance;
-    color: var(--fg);
-    margin: 9px 0 16px;
-    font-size: clamp(19px, 2vw, 25px);
-  }
-  h3 a {
-    background: linear-gradient(currentColor, currentColor) left bottom/0 1px no-repeat;
-  }
-  .entry p {
-    color: var(--fg);
-    font-size: 15px;
-    margin: 16px 0 22px;
-  }
-  .actions {
-    display: flex;
-    gap: 26px;
-    font-size: 14px;
-  }
-  .actions a,
-  .actions button:hover,
-  [role='status'] button {
-    color: var(--accent);
-  }
-  .actions :is(a, button), [role='status'] button {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch);
-  }
-  .actions span {
-    display: inline-block;
-    margin-left: 4px;
-  }
-  .entry:is(:hover, :focus-within) {
-    border-color: var(--accent);
-  }
-  .entry:is(:hover, :focus-within):before {
-    opacity: 1;
-    inset-inline: -1.6%;
-  }
-  .entry:is(:hover, :focus-within):after {
-    -webkit-text-stroke-color: var(--accent);
-    transform: translateX(-6px);
-  }
-  .entry:is(:hover, :focus-within) h3 a {
-    background-size: 100% 1px;
-  }
-  .entry:is(:hover, :focus-within) b {
-    opacity: 1;
-    color: var(--accent);
-  }
-  .actions :is(a, button):hover span {
-    transform: translate(2px, -2px);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .entry,
-    .entry:before,
-    .entry:after,
-    h3 a,
-    .actions span,
-    form button {
-      transition: all 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
-    }
-  }
+  #articles { padding: clamp(58px, 7vw, 120px) 0 }
+  #articles h2 { font-size: clamp(30px, 3vw, 38px); margin: 0 0 20px }
+  #articles > div > p { font-size: 16px }
+  form { display: grid; grid-template-columns: auto minmax(0, 320px) auto; justify-content: start; gap: 9px; margin: 32px 0 40px }
+  input, form button { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0 13px; height: 50px; min-width: 0; font-size: 14px }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+  form button { border-radius: 30px; padding: 0 20px; background: transparent; border-color: color-mix(in srgb, var(--fg) 24%, transparent) }
+  form button:hover { background: var(--fg); color: var(--bg) }
+  .article-list { counter-reset: entry; border-top: 1px solid var(--line) }
+  .entry { counter-increment: entry; display: grid; grid-template-columns: 10% minmax(0, 1fr) 10%; position: relative; isolation: isolate; padding: 36px 0 44px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.85; color: var(--muted); overflow-wrap: anywhere }
+  .entry:before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tint); border-radius: 14px; opacity: 0 }
+  .entry:after { content: counter(entry, decimal-leading-zero); justify-self: end; font: bold clamp(46px, 5.3vw, 70px)/1 Arial; letter-spacing: -0.065em; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 25%, transparent) }
+  .year { font: 15px/1.8 monospace; color: var(--accent) }
+  .byline { display: flex; align-items: center; gap: 12px }
+  .byline b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4 }
+  .entry h3 { text-wrap: balance; color: var(--fg); margin: 9px 0 16px; font-size: clamp(19px, 2vw, 25px) }
+  h3 a { background: linear-gradient(currentColor, currentColor) left bottom/0 1px no-repeat }
+  .entry p { color: var(--fg); font-size: 15px; margin: 16px 0 22px }
+  .actions { display: flex; gap: 26px; font-size: 14px }
+  .actions a, .actions button:hover, [role='status'] button { color: var(--accent) }
+  .actions :is(a, button), [role='status'] button { display: inline-flex; align-items: center; min-height: var(--touch) }
+  .actions span { display: inline-block; margin-left: 4px }
+  .entry:is(:hover, :focus-within) { border-color: var(--accent) }
+  .entry:is(:hover, :focus-within):before { opacity: 1; inset-inline: -1.6% }
+  .entry:is(:hover, :focus-within):after { -webkit-text-stroke-color: var(--accent); transform: translateX(-6px) }
+  .entry:is(:hover, :focus-within) h3 a { background-size: 100% 1px }
+  .entry:is(:hover, :focus-within) b { opacity: 1; color: var(--accent) }
+  .actions :is(a, button):hover span { transform: translate(2px, -2px) }
+  @media (prefers-reduced-motion: no-preference) { .entry, .entry:before, .entry:after, h3 a, .actions span, form button { transition: all 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) } }
   @media (max-width: 650px) {
-    form {
-      grid-template-columns: 1fr auto;
-    }
-    select {
-      grid-column: 1/-1;
-    }
-    .entry {
-      grid-template-columns: 1fr;
-      padding: 24px 0 30px;
-    }
-    .entry:after {
-      position: absolute;
-      top: 24px;
-      right: 0;
-      font-size: 40px;
-    }
-    .byline {
-      padding-right: 64px;
-    }
-    .entry:is(:hover, :focus-within):before {
-      inset-inline: -3%;
-    }
+    form { grid-template-columns: 1fr auto }
+    select { grid-column: 1/-1 }
+    .entry { grid-template-columns: 1fr; padding: 24px 0 30px }
+    .entry:after { position: absolute; top: 24px; right: 0; font-size: 40px }
+    .byline { padding-right: 64px }
+    .entry:is(:hover, :focus-within):before { inset-inline: -3% }
   }
 </style>

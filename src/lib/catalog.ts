@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content'
+import { getCollection, render } from 'astro:content'
 import { statSync } from 'node:fs'
 import records from '../../content/files.json'
 export const base = import.meta.env.BASE_URL
@@ -11,11 +11,7 @@ function reserve(id: string) {
 export const files = records.map(({ id, category, file }) => {
   reserve(id)
   category = category.trim()
-  if (
-    !/^[a-z][a-z0-9-]*$/.test(id) ||
-    !category ||
-    file.split('/').some((s) => !s || s === '..' || s.includes('\\'))
-  )
+  if (!/^[a-z][a-z0-9-]*$/.test(id) || !category || file.split('/').some((s) => !s || s === '..' || s.includes('\\')))
     throw Error(file)
   const stat = statSync('public/' + file)
   if (!stat.isFile()) throw Error(file)
@@ -56,3 +52,11 @@ export function categoryId(name: string) {
     : name
 }
 export const categories = [...new Set([...posts, ...files].map((p) => p.category))]
+
+export async function renderPost({ entry, legacyChapters }: typeof posts[number]) {
+  const { Content, headings } = await render(entry)
+  const chapters = headings.filter(h => h.depth === 2)
+  for (const key of legacyChapters)
+    if (!chapters.some(h => h.slug === key)) throw Error('Missing legacy chapter ' + key)
+  return { Content, chapters }
+}

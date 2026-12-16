@@ -1,4 +1,4 @@
-import { el } from './storage'
+import { el } from './dom'
 
 const pageSize = 12
 

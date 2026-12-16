@@ -1,9 +1,5 @@
 export function get(key: string) {
-  try {
-    return localStorage.getItem(key) ?? ''
-  } catch {
-    return ''
-  }
+  try { return localStorage.getItem(key) ?? '' } catch { return '' }
 }
 export function save(key: string, value: string) {
   try {
@@ -26,9 +22,7 @@ export function legacyKey(path?: string) {
     ? 'reader:' + document.body.dataset.base + path.split('/').map(encodeURIComponent).join('/')
     : ''
 }
-export function chapterId(id: string, old: string[]) {
-  return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || '' : id
-}
+export function chapterId(id: string, old: string[]) { return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || '' : id }
 
 let dismiss: number
 export function warnStorage(message: string) {
@@ -105,4 +99,3 @@ export function clearHistory() {
     return false
   }
 }
-export const el = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!

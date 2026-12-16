@@ -7,9 +7,7 @@ import { groups } from '../lib/campus'
 ---
 
 <Layout title="新生答疑" summary="黄河科技学院新生报到、住宿、用餐和快递取件常见问题。">
-  <PageHero path="faq" label="新生答疑" title="新生" accent="答疑">
-    了解报到、住宿、用餐和取快递的常见问题。
-  </PageHero>
+  <PageHero path="faq" label="新生答疑" title="新生" accent="答疑">了解报到、住宿、用餐和取快递的常见问题。</PageHero>
   <div class="wrap faq">
     {groups.map(({ title, items }) => (
       <section>
@@ -44,75 +42,21 @@ import { groups } from '../lib/campus'
 </script>
 
 <style>
-  details:target summary {
-    color: var(--accent);
-  }
-  .faq {
-    padding: 0 0 60px;
-    max-width: 960px;
-  }
-  section {
-    display: grid;
-    grid-template-columns: 1fr 4fr;
-    gap: 16px;
-    margin-top: 36px;
-  }
-  h2 {
-    font-size: clamp(21px, 2vw, 26px);
-    letter-spacing: -0.04em;
-    margin: 16px 0 0;
-  }
-  section div {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 0 20px;
-  }
-  details + details {
-    border-top: 1px solid var(--line);
-  }
-  summary {
-    font-size: clamp(16px, 1.3vw, 18px);
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    padding: 18px 0;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  summary::after {
-    content: '+';
-    color: var(--accent);
-  }
-  details[open] summary::after {
-    transform: rotate(45deg);
-  }
-  summary:hover, details[open] summary {
-    color: var(--accent);
-  }
+  details:target summary { color: var(--accent) }
+  .faq { padding: 0 0 60px; max-width: 960px }
+  section { display: grid; grid-template-columns: 1fr 4fr; gap: 16px; margin-top: 36px }
+  h2 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -0.04em; margin: 16px 0 0 }
+  section div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 0 20px }
+  details + details { border-top: 1px solid var(--line) }
+  summary { font-size: clamp(16px, 1.3vw, 18px); display: flex; gap: 12px; justify-content: space-between; padding: 18px 0; font-weight: bold; cursor: pointer }
+  summary::after { content: '+'; color: var(--accent) }
+  details[open] summary::after { transform: rotate(45deg) }
+  summary:hover, details[open] summary { color: var(--accent) }
   @media (prefers-reduced-motion: no-preference) {
-    summary, summary::after {
-      transition: color .25s, transform .3s;
-    }
-    details[open] :is(p, a) {
-      --lift: 8px;
-      animation: arrive .38s ease-out backwards;
-    }
+    summary, summary::after { transition: color .25s, transform .3s }
+    details[open] :is(p, a) { --lift: 8px; animation: arrive .38s ease-out backwards }
   }
-  p {
-    color: var(--muted);
-    margin: 0;
-    line-height: 1.9;
-  }
-  a {
-    display: inline-block;
-    margin: 12px 0 18px;
-    color: var(--accent);
-  }
-  @media (max-width: 660px) {
-    section {
-      grid-template-columns: 1fr;
-      margin-top: 16px;
-    }
-  }
+  p { color: var(--muted); margin: 0; line-height: 1.9 }
+  a { display: inline-block; margin: 12px 0 18px; color: var(--accent) }
+  @media (max-width: 660px) { section { grid-template-columns: 1fr; margin-top: 16px } }
 </style>

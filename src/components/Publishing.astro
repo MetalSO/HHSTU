@@ -7,43 +7,28 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 {posts.length > 0 && (
   <section class="publishing">
     <small>站内发布 / JOURNAL</small>
-    <h2>
-      最新文章与
-      <Rise text="发布日历" />
-    </h2>
+    <h2>最新文章与 <Rise text="发布日历" /></h2>
     <div class="columns">
       <div>
         {posts.map((p, i) => (
           <a class="record" data-category={p.category} data-date={p.date} href={p.url}>
             <small>{String(i + 1).padStart(2, '0')}</small>
             <div>
-              <time>
-                {p.date}　 /　{p.category}
-              </time>
+              <time>{p.date}　 /　{p.category}</time>
               <h3>{p.title}</h3>
             </div>
             <span>↗</span>
           </a>
         ))}
-        <a class="all" href={base + 'resources/'}>
-          全部资源 →
-        </a>
+        <a class="all" href={base + 'resources/'}>全部资源 →</a>
       </div>
       <div class="dates" hidden>
         <select aria-label="发布月份" class="reset">
-          {months.map((month) => (
-            <option value={month}>{month.replace('-', ' 年 ')} 月</option>
-          ))}
+          {months.map((month) => <option value={month}>{month.replace('-', ' 年 ')} 月</option>)}
         </select>
-        <button class="reset" type="button">
-          显示全部文章
-        </button>
-        {Array.from('一二三四五六日').map((d) => (
-          <span>{d}</span>
-        ))}
-        {Array.from({ length: 31 }, (_, i) => (
-          <button type="button">{i + 1}</button>
-        ))}
+        <button class="reset" type="button">显示全部文章</button>
+        {Array.from('一二三四五六日').map((d) => <span>{d}</span>)}
+        {Array.from({ length: 31 }, (_, i) => <button type="button">{i + 1}</button>)}
       </div>
     </div>
   </section>
@@ -80,108 +65,27 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
   }
 </script>
 <style>
-  .publishing {
-    padding: clamp(64px, 7vw, 128px) 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .columns {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: 6%;
-    align-items: start;
-  }
-  .record {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1.5em;
-    padding: 24px 0;
-    align-items: baseline;
-    border-top: 1px solid var(--line);
-    transition: padding 0.35s;
-  }
-  .record:hover {
-    padding-left: 10px;
-  }
-  .story .record h3 {
-    font-size: clamp(18px, 1.5vw, 23px);
-    margin: 6px 0;
-  }
-  time {
-    font: 13px monospace;
-    color: var(--muted);
-  }
-  .dates {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    padding: clamp(14px, 2vw, 32px);
-    border-radius: 20px;
-  }
-  .dates {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-    align-items: center;
-    font: 14px monospace;
-  }
-  button {
-    font: inherit;
-    color: inherit;
-    border: 0;
-    background: none;
-  }
-  .dates button:not(.reset) {
-    aspect-ratio: 1;
-    padding: 0;
-    border-radius: 50%;
-  }
-  .dates span {
-    padding: 12px 0;
-    color: var(--muted);
-  }
-  select.reset {
-    color: inherit;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    padding: 6px;
-    margin-bottom: 8px;
-  }
-  .reset {
-    grid-column: 1/-1;
-    text-align: left;
-    font-weight: bold;
-  }
-  button:disabled {
-    cursor: default;
-    opacity: 0.45;
-  }
-  button[data-day]:enabled {
-    color: var(--accent);
-    background: var(--tint);
-    font-weight: bold;
-  }
-  button[aria-pressed='true'],
-  button[data-day]:enabled:is(:hover, [aria-pressed='true']) {
-    color: var(--paper);
-    background: var(--accent);
-  }
-  .all {
-    display: block;
-    margin-top: 18px;
-  }
-  .all {
-    color: var(--accent);
-  }
+  .publishing { padding: clamp(64px, 7vw, 128px) 0; border-bottom: 1px solid var(--line) }
+  .columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6%; align-items: start }
+  .record { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5em; padding: 24px 0; align-items: baseline; border-top: 1px solid var(--line); transition: padding 0.35s }
+  .record:hover { padding-left: 10px }
+  .story .record h3 { font-size: clamp(18px, 1.5vw, 23px); margin: 6px 0 }
+  time { font: 13px monospace; color: var(--muted) }
+  .dates { background: var(--paper); border: 1px solid var(--line); padding: clamp(14px, 2vw, 32px); border-radius: 20px }
+  .dates { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; align-items: center; font: 14px monospace }
+  button { font: inherit; color: inherit; border: 0; background: none }
+  .dates button:not(.reset) { aspect-ratio: 1; padding: 0; border-radius: 50% }
+  .dates span { padding: 12px 0; color: var(--muted) }
+  select.reset { color: inherit; background: var(--paper); border: 1px solid var(--line); padding: 6px; margin-bottom: 8px }
+  .reset { grid-column: 1/-1; text-align: left; font-weight: bold }
+  button:disabled { cursor: default; opacity: 0.45 }
+  button[data-day]:enabled { color: var(--accent); background: var(--tint); font-weight: bold }
+  button[aria-pressed='true'], button[data-day]:enabled:is(:hover, [aria-pressed='true']) { color: var(--paper); background: var(--accent) }
+  .all { display: block; margin-top: 18px }
+  .all { color: var(--accent) }
   @media (max-width: 760px) {
-    .columns {
-      grid-template-columns: 100%;
-      gap: 32px;
-    }
-    .dates {
-      grid-row: 1;
-    }
-
-    .record {
-      gap: 12px;
-    }
+    .columns { grid-template-columns: 100%; gap: 32px }
+    .dates { grid-row: 1 }
+    .record { gap: 12px }
   }
 </style>

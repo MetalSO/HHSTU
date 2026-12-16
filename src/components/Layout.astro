@@ -6,6 +6,11 @@ import HomeFooter from './HomeFooter.astro'
 import '../styles/style.css'
 import { groups, maps, stations } from '../lib/campus'
 import { base, posts, files } from '../lib/catalog'
+const campusLinks = [
+  ...maps.map(({ id, title, hint }) => ['campus/#' + id, '校园导航 / ' + title, hint]),
+  ...stations.map(([name, place]) => ['campus/#services', '快递取件 / ' + name, place]),
+  ...groups.flatMap(({ items }) => items.map(({ id, question, answer }) => ['faq/#' + id, '新生答疑 / ' + question, answer])),
+]
 interface Props {
   title?: string
   summary?: string
@@ -38,9 +43,7 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     <title>{title} · HHSTU</title>
   </head>
   <body data-base={base}>
-    <a class="skip" href="#main">
-      跳到主要内容
-    </a>
+    <a class="skip" href="#main">跳到主要内容</a>
     <header>
       <nav>
         <div class="start">
@@ -48,15 +51,7 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
             <img src={base + 'cat.png'} width="34" height="34" alt="" />
             <span>HHSTU</span>
           </a>
-          <Button
-            variant="outline"
-            size="sm"
-            id="search"
-            hidden
-            aria-haspopup="dialog"
-            aria-keyshortcuts="K"
-            aria-label="搜索文章与校园信息"
-          >
+          <Button variant="outline" size="sm" id="search" hidden aria-haspopup="dialog" aria-keyshortcuts="K" aria-label="搜索文章与校园信息">
             <SearchIcon size={16} />
             <span>搜索</span>
             <kbd>K</kbd>
@@ -64,66 +59,27 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
         </div>
         <div class="tabs">
           {sections.map(([name, href]) => (
-            <a
-              href={href}
-              class:list={{ active: current === href }}
-              aria-current={current === href ? 'page' : undefined}
-            >
-              {name}
-            </a>
+            <a href={href} class:list={{ active: current === href }} aria-current={current === href ? 'page' : undefined}>{name}</a>
           ))}
         </div>
         <div class="end">
-          <Button variant="ghost" size="sm" iconOnly id="theme" hidden aria-label="切换明暗主题">
-            ☼
-          </Button>
-          <Button variant="contrast" class="github" href="https://github.com/MetalSO/HHSTU-INF">
-            GitHub ↗
-          </Button>
+          <Button variant="ghost" size="sm" iconOnly id="theme" hidden aria-label="切换明暗主题">☼</Button>
+          <Button variant="contrast" class="github" href="https://github.com/MetalSO/HHSTU-INF">GitHub ↗</Button>
         </div>
       </nav>
     </header>
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
+    <main id="main" tabindex="-1"><slot /></main>
     {current === base && <HomeFooter sections={sections} />}
     <template id="campus-links">
-      {maps.map(({ id, title, hint }) => (
-        <a href={base + 'campus/#' + id}>
-          校园导航 / {title}
-          <small>{hint}</small>
-        </a>
-      ))}
-      {stations.map(([name, place]) => (
-        <a href={base + 'campus/#services'}>
-          快递取件 / {name}
-          <small>{place}</small>
-        </a>
-      ))}
-      {groups
-        .flatMap(({ items }) => items)
-        .map(({ id, question, answer }) => (
-          <a href={base + 'faq/#' + id}>
-            新生答疑 / {question}
-            <small>{answer}</small>
-          </a>
-        ))}
+      {campusLinks.map(([path, title, hint]) => <a href={base + path}>{title} <small>{hint}</small></a>)}
     </template>
     <dialog aria-label="全站搜索">
       <SearchField label="搜索" placeholder="搜索校园服务、文章、附件…">
-        <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">
-          ×
-        </Button>
+        <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">×</Button>
       </SearchField>
       <section aria-label="搜索结果" aria-live="polite">
-        {[
-          ...posts.map((p) => ({ url: p.url, title: p.category + ' / ' + p.title, download: false })),
-          ...files.map((f) => ({ url: f.url, title: f.category + ' / ' + f.name, download: true })),
-        ].map((p) => (
-          <a href={p.url} download={p.download}>
-            {p.title}
-          </a>
-        ))}
+        {posts.map(p => <a href={p.url}>{p.category} / {p.title}</a>)}
+        {files.map(f => <a href={f.url} download>{f.category} / {f.name}</a>)}
       </section>
       <div class="search-help">↑ ↓ 选择　Enter 打开　Esc 关闭</div>
     </dialog>

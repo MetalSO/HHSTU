@@ -1,11 +1,8 @@
-import { el, get, list, legacyKey, chapterId, clearHistory, recentIds, bookmarks } from './storage'
+import { el } from './dom'
+import { get, list, legacyKey, chapterId, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
-  id: string
-  legacy?: string
-  legacyChapters: string[]
-  title: string
-  url: string
+  id: string; legacy?: string; legacyChapters: string[]; title: string; url: string
   chapters: { slug: string; text: string }[]
 }
 const saved = el('.saved')
@@ -24,13 +21,9 @@ function link(entry: Entry, slug: string) {
 
 function refresh() {
   const marks = library.flatMap((entry) => {
-    const ids = bookmarks(
-      'reader:' + entry.id + ':marks',
-      entry.chapters.map((c) => c.slug),
-      entry.legacy
-        ? list(legacyKey(entry.legacy) + ':marks').map((id) => chapterId(id, entry.legacyChapters))
-        : [],
-    )
+    const old = entry.legacy ? list(legacyKey(entry.legacy) + ':marks') : []
+    const ids = bookmarks('reader:' + entry.id + ':marks', entry.chapters.map(c => c.slug),
+      old.map(id => chapterId(id, entry.legacyChapters)))
     return entry.chapters.filter((c) => ids.has(c.slug)).map((c) => link(entry, c.slug))
   })
   saved.querySelector('div')!.replaceChildren(...marks)

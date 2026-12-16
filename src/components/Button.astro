@@ -16,11 +16,7 @@ const classes = ['btn', 'btn-' + variant, 'btn-' + size, { 'btn-icon': iconOnly 
 ---
 
 {attrs.href !== undefined ? (
-  <a class:list={classes} {...attrs}>
-    <slot />
-  </a>
+  <a class:list={classes} {...attrs}><slot /></a>
 ) : (
-  <button type="button" class:list={classes} {...attrs}>
-    <slot />
-  </button>
+  <button type="button" class:list={classes} {...attrs}><slot /></button>
 )}

@@ -1,4 +1,4 @@
-import { el } from './storage'
+import { el, modified } from './dom'
 import { paginate } from './pagination'
 
 export function bindFilters(query: HTMLInputElement, search: (tag: string) => void) {
@@ -49,12 +49,12 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
     sortArticles()
     search(tag)
   }
-  for (const button of filters)
-    button.onclick = () => {
-      selectTag(button.dataset.filter!)
-      persist()
-      search(tag)
-    }
+  function applyTag(value: string) {
+    selectTag(value)
+    persist()
+    search(tag)
+  }
+  for (const button of filters) button.onclick = () => applyTag(button.dataset.filter!)
   sort.onchange = () => {
     sortArticles()
     paginate()
@@ -63,22 +63,13 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
   query.addEventListener('input', persist)
   el('#reset').onclick = () => {
     query.value = ''
-    selectTag('')
     history.replaceState(history.state, '', location.pathname + location.search)
-    persist()
-    search(tag)
+    applyTag('')
     query.focus()
   }
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-tag]')) {
     link.addEventListener('click', (event) => {
-      if (
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.altKey ||
-        !new URLSearchParams(location.search).has('page')
-      )
-        return
+      if (modified(event) || !new URLSearchParams(location.search).has('page')) return
       event.preventDefault()
       const url = new URL(link.href)
       url.searchParams.delete('page')
@@ -88,8 +79,6 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
     })
   }
   addEventListener('popstate', restore)
-  addEventListener('pageshow', (event) => {
-    if (event.persisted) restore()
-  })
+  addEventListener('pageshow', (event) => { if (event.persisted) restore() })
   restore()
 }

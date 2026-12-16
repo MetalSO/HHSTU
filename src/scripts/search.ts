@@ -1,6 +1,7 @@
 import { bindFilters } from './filters'
 import { paginate } from './pagination'
-import { el, get, saveSetting } from './storage'
+import { get, saveSetting } from './storage'
+import { el, decodeHash } from './dom'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
@@ -30,9 +31,7 @@ el('#theme').onclick = () => {
   theme(dark)
   saveSetting('theme', dark ? 'dark' : 'light')
 }
-function scroll() {
-  el('header').classList.toggle('compact', scrollY > 35)
-}
+function scroll() { el('header').classList.toggle('compact', scrollY > 35) }
 addEventListener('scroll', scroll, { passive: true })
 scroll()
 function open() {
@@ -40,9 +39,7 @@ function open() {
   input.focus()
   input.select()
 }
-results.onclick = (event) => {
-  if (event.target instanceof Element && event.target.closest('a')) dialog.close()
-}
+results.onclick = (event) => { if (event.target instanceof Element && event.target.closest('a')) dialog.close() }
 dialog.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
   if (event.key === 'Enter' && event.target === input) {
@@ -60,32 +57,14 @@ dialog.addEventListener('keydown', (event) => {
 el('#search').onclick = open
 el('[data-close-search]').onclick = () => dialog.close()
 document.addEventListener('keydown', (e) => {
-  if (
-    !dialog.open &&
-    !e.isComposing &&
-    !e.ctrlKey &&
-    !e.metaKey &&
-    !e.altKey &&
-    !(e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) &&
-    e.key.toLowerCase() === 'k'
-  ) {
-    e.preventDefault()
-    open()
-  }
+  if (dialog.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'k') return
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return
+  e.preventDefault()
+  open()
 })
-type Hit = {
-  path: string
-  title: string
-  chapter: string
-  anchor: string
-  category: string
-  tags: string
-  text: string
-}
+type Hit = Record<'path' | 'title' | 'chapter' | 'anchor' | 'category' | 'tags' | 'text', string>
 type Result = { data: () => Promise<{ meta: Hit }> }
-function matches(text: string, q: string) {
-  return q.split(/\s+/).every((w) => text.toLowerCase().includes(w))
-}
+function matches(text: string, q: string) { return q.split(/\s+/).every((w) => text.toLowerCase().includes(w)) }
 const versions = new WeakMap<HTMLInputElement, number>()
 function invalidate(field: HTMLInputElement) {
   const version = (versions.get(field) ?? 0) + 1
@@ -96,8 +75,7 @@ async function search(field: HTMLInputElement) {
   if (field === query) setFiltering(true)
   const version = invalidate(field)
   const stale = () => versions.get(field) !== version
-  const original = field.value,
-    q = original.trim().toLowerCase()
+  const original = field.value, q = original.trim().toLowerCase()
   const hits: Hit[] = []
   let failed = false
   const candidates = field === input && q ? [...links, ...campusLinks] : links
@@ -164,10 +142,7 @@ async function search(field: HTMLInputElement) {
   const warning = failed ? (hits.length ? '部分全文结果加载失败' : '全文索引不可用') : ''
   if (field === query) {
     setFiltering(false)
-    let category = ''
-    try {
-      category = decodeURIComponent(location.hash.slice(1))
-    } catch {}
+    const category = decodeHash()
     const active = tags.find((t) => t.id === category) || tags[0]
     tags.forEach((t) => {
       if (t === active) t.setAttribute('aria-current', 'true')
@@ -179,17 +154,14 @@ async function search(field: HTMLInputElement) {
       if (!byPath.has(url) || !hit.chapter) byPath.set(url, hit)
     }
     for (const card of cards) {
-      const hit = byPath.get(card.getAttribute('href')!.split('#')[0])
+      const path = card.getAttribute('href')!.split('#')[0]
+      const hit = byPath.get(path)
       const labels: string[] = JSON.parse(card.dataset.tags || '[]')
-      const excluded =
-        (!!tag && !labels.includes(tag)) ||
+      const excluded = (!!tag && !labels.includes(tag)) ||
         (!!active.dataset.tag && card.dataset.category !== active.dataset.tag) ||
         (!hit && !matches(card.dataset.search + ' ' + labels.join(' '), q))
       card.toggleAttribute('data-excluded', excluded)
-      if (card.matches('.card')) {
-        const path = card.getAttribute('href')!.split('#')[0]
-        card.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
-      }
+      if (card.matches('.card')) card.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
     }
     const count = paginate(Number(new URLSearchParams(location.search).get('page')))
     el('.empty').hidden = count > 0
@@ -200,13 +172,7 @@ async function search(field: HTMLInputElement) {
     output.textContent =
       warning || String(count).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      output.animate(
-        [
-          { transform: 'translateY(5px)', opacity: 0 },
-          { transform: 'none', opacity: 1 },
-        ],
-        260,
-      )
+      output.animate([{ transform: 'translateY(5px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
     return
   }
   results.setAttribute('aria-busy', 'false')
@@ -215,9 +181,9 @@ async function search(field: HTMLInputElement) {
     a.href = base + h.path + '#' + h.anchor
     a.textContent = h.title + (h.chapter ? ' / ' + h.chapter : '')
     const p = document.createElement('small')
-    const at = Math.max(0, h.text.toLowerCase().indexOf(q.split(/\s+/)[0]))
-    const snippet = h.text.slice(Math.max(0, at - 20), at + 60)
     const needle = q.split(/\s+/)[0]
+    const at = Math.max(0, h.text.toLowerCase().indexOf(needle))
+    const snippet = h.text.slice(Math.max(0, at - 20), at + 60)
     const pos = snippet.toLowerCase().indexOf(needle)
     if (pos < 0) p.textContent = snippet
     else {

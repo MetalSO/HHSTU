@@ -1,14 +1,4 @@
 <style is:global>
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(var(--lift, 12px));
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .story .intro > div:first-child,
-    .guide-hero h1 {
-      animation: arrive 0.42s ease-out backwards;
-    }
-  }
+  @keyframes arrive { from { opacity: 0; transform: translateY(var(--lift, 12px)) } }
+  @media (prefers-reduced-motion: no-preference) { .story .intro > div:first-child, .guide-hero h1 { animation: arrive 0.42s ease-out backwards } }
 </style>

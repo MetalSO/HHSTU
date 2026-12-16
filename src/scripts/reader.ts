@@ -1,16 +1,5 @@
-import {
-  get,
-  list,
-  save,
-  saveSetting,
-  warnStorage,
-  resetKey,
-  legacyKey,
-  chapterId,
-  el,
-  recentIds,
-  bookmarks,
-} from './storage'
+import { el, decodeHash, modified } from './dom'
+import { get, list, save, saveSetting, warnStorage, resetKey, legacyKey, chapterId, recentIds, bookmarks } from './storage'
 const root = el('.reader')
 const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a')]
 const ids = links.map((a) => a.hash.slice(1))
@@ -56,9 +45,7 @@ for (const child of [...body.childNodes]) {
 // Keep downloads below the introduction in both reading modes.
 const files = intro.querySelector('.files')
 if (files) intro.append(files)
-const mode = el('#mode'),
-  bookmark = el('.bookmark'),
-  pager = el('.pager')
+const mode = el('#mode'), bookmark = el('.bookmark'), pager = el('.pager')
 let book = (get(key + ':mode') || root.dataset.layout) === 'book'
 let current = -1
 function renderMarks(i: number) {
@@ -89,9 +76,7 @@ addEventListener('storage', (event) => {
   )
     syncStorage()
 })
-addEventListener('pageshow', (event) => {
-  if (event.persisted) syncStorage()
-})
+addEventListener('pageshow', (event) => { if (event.persisted) syncStorage() })
 function select(i: number) {
   current = i
   renderMarks(i)
@@ -127,13 +112,6 @@ function read() {
   if (target) target.scrollIntoView()
   progress()
 }
-function decodeHash() {
-  try {
-    return decodeURIComponent(location.hash.slice(1))
-  } catch {
-    return ''
-  }
-}
 bookmark.onclick = () => {
   const id = ids[current]
   const marked = !saved.has(id)
@@ -161,15 +139,8 @@ function progress() {
     // A short chapter near the end cannot always scroll to the reading line.
     if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return
     requested = -1
-    const i =
-      scrollY <= 0
-        ? 0
-        : bottom
-          ? pages.length - 1
-          : Math.max(
-              0,
-              pages.findLastIndex((p) => p.getBoundingClientRect().top <= top),
-            )
+    let i = 0
+    if (scrollY > 0) i = bottom ? pages.length - 1 : Math.max(0, pages.findLastIndex(p => p.getBoundingClientRect().top <= top))
     if (i !== current) select(i)
   }
 }
@@ -199,7 +170,7 @@ el('.tools').hidden = false
 mobile.onchange = () => (menu.open = !mobile.matches)
 // Clicking the current fragment does not dispatch hashchange.
 document.addEventListener('click', (event) => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  if (event.defaultPrevented || modified(event)) return
   const link = event.target instanceof Element && event.target.closest('a')
   if (link && link.hash && link.href === location.href) {
     event.preventDefault()

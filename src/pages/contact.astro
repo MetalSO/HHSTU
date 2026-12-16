@@ -5,9 +5,7 @@ import PageHero from '../components/PageHero.astro'
 ---
 
 <Layout title="联系方式" summary="通过邮件或 GitHub 联系 MetalSO，反馈校园信息、补充课程资料或报告网站问题。">
-  <PageHero path="contact" label="联系方式" title="联系 " accent="MetalSO">
-    想分享笔记、纠正路线或反馈网站问题？可以通过以下渠道联系我。
-  </PageHero>
+  <PageHero path="contact" label="联系方式" title="联系 " accent="MetalSO">想分享笔记、纠正路线或反馈网站问题？可以通过以下渠道联系我。</PageHero>
   <div class="wrap">
     <div class="section-heading"><h2>联系渠道</h2><span>HHSTU / MetalSO</span></div>
     <section class="entries" aria-label="联系渠道">
@@ -30,14 +28,11 @@ import PageHero from '../components/PageHero.astro'
 </Layout>
 
 <style>
-  h2, h3 { letter-spacing: -.035em; }
-  .entries small, .entries strong {
-    font: 600 13px monospace;
-    letter-spacing: .1em;
-  }
+  h2, h3 { letter-spacing: -.035em }
+  .entries small, .entries strong { font: 600 13px monospace; letter-spacing: .1em }
   @media (prefers-reduced-motion: no-preference) {
-    .entries a { transition: color .3s, border-color .3s; }
-    .entries strong { transition: transform .3s; }
-    .entries a:is(:hover, :focus-visible) strong { transform: translate(3px, -3px); }
+    .entries a { transition: color .3s, border-color .3s }
+    .entries strong { transition: transform .3s }
+    .entries a:is(:hover, :focus-visible) strong { transform: translate(3px, -3px) }
   }
 </style>

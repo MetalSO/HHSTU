@@ -1,238 +1,59 @@
 body:has(.shelf) {
   --tint: color-mix(in srgb, var(--accent) 12%, transparent);
-  .hero .wrap {
-    padding-top: 114px;
-    padding-bottom: 48px;
-  }
-  .terminal {
-    margin-bottom: 34px;
-  }
-  .total {
-    position: absolute;
-    right: 0;
-    top: 114px;
-    font: 12px monospace;
-  }
-  .water {
-    opacity: 0.55;
-  }
-  .hero i {
-    position: relative;
-    font-style: normal;
-    font-weight: 600;
-    font-family: inherit;
-  }
-  .hero i::after {
-    content: '';
-    position: absolute;
-    inset: 94% -3% auto;
-    height: 0.22em;
-    background: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 12 Q75 0 210 6 T298 4' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E")
-      center/100% 100% no-repeat;
-  }
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 0;
-  }
+  .hero .wrap { padding-top: 114px; padding-bottom: 48px; }
+  .terminal { margin-bottom: 34px; }
+  .total { position: absolute; right: 0; top: 114px; font: 12px monospace; }
+  .water { opacity: 0.55; }
+  .hero i { position: relative; font-style: normal; font-weight: 600; font-family: inherit; }
+  .hero i::after { content: ''; position: absolute; inset: 94% -3% auto; height: 0.22em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 12 Q75 0 210 6 T298 4' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
 }
-.shelf {
-  padding-top: 32px;
-}
-.controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
-  gap: 24px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.controls .search-field {
-  margin-top: 8px;
-}
-.controls select {
-  width: 100%;
-  margin-top: 8px;
-}
-.controls output {
-  font: 12px monospace;
-  color: var(--muted);
-  white-space: normal;
-  max-width: 45%;
-}
-.categories span {
-  opacity: 0.75;
-  margin-left: 4px;
-}
-.listing {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding: 36px 0 28px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.shelf .card {
-  color: var(--fg);
-}
-.shelf .info {
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 12px 20px;
-  align-items: center;
-}
-.shelf .info h2,
-.shelf .info p {
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.shelf .info p {
-  margin: 4px 0 8px;
-}
-.shelf .info .read-action {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--fg);
-  font-size: 16px;
-}
-.shelf .card:is(:hover, :focus-visible) .read-action {
-  background: var(--accent);
-  color: var(--paper);
-  transform: rotate(45deg);
-}
-.pagination {
-  margin-top: 48px;
-  border-top: 1px solid var(--line);
-  padding: 28px 0 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 14px;
-}
-.pagination span {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  border-radius: 24px;
-  border: 1px solid var(--line);
-  padding: 0 16px;
-}
-.pagination span {
-  min-width: 44px;
-  background: var(--fg);
-  color: var(--bg);
-  padding: 0 10px;
-}
-.pagination p {
-  width: 100%;
-  text-align: center;
-  margin-top: 9px;
-  font: 12px/1.6 monospace;
-  color: var(--muted);
-  letter-spacing: 0.08em;
-}
+.shelf { padding-top: 32px }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 24px; font-size: 13px; font-weight: 600 }
+.controls .search-field { margin-top: 8px }
+.controls select { width: 100%; margin-top: 8px }
+.controls output { font: 12px monospace; color: var(--muted); white-space: normal; max-width: 45% }
+.categories span { opacity: 0.75; margin-left: 4px }
+.listing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; border-top: 1px solid var(--line); padding: 36px 0 28px; color: var(--muted); font-size: 13px }
+.shelf .card { color: var(--fg) }
+.shelf .info { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 20px; align-items: center }
+.shelf .info h2, .shelf .info p { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+.shelf .info p { margin: 4px 0 8px }
+.shelf .info .read-action { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); color: var(--fg); font-size: 16px }
+.shelf .card:is(:hover, :focus-visible) .read-action { background: var(--accent); color: var(--paper); transform: rotate(45deg) }
+.pagination { margin-top: 48px; border-top: 1px solid var(--line); padding: 28px 0 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 14px }
+.pagination span { display: grid; place-items: center; height: 44px; border-radius: 24px; border: 1px solid var(--line); padding: 0 16px }
+.pagination span { min-width: 44px; background: var(--fg); color: var(--bg); padding: 0 10px }
+.pagination p { width: 100%; text-align: center; margin-top: 9px; font: 12px/1.6 monospace; color: var(--muted); letter-spacing: 0.08em }
 @media (min-width: 801px) {
-  body:has(.shelf) nav {
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--paper) 65%, transparent);
-  }
-  :where(body:has(.shelf)) .tabs .active::after {
-    width: 16px;
-    height: 2px;
-    border-radius: 2px;
-    box-shadow: 0 1px 8px currentColor;
-  }
+  body:has(.shelf) nav { border-radius: 18px; background: color-mix(in srgb, var(--paper) 65%, transparent) }
+  :where(body:has(.shelf)) .tabs .active::after { width: 16px; height: 2px; border-radius: 2px; box-shadow: 0 1px 8px currentColor }
 }
 @media (max-width: 800px) {
-  body:has(.shelf) .hero .wrap {
-    padding: 112px 0 32px;
-  }
-  body:has(.shelf) .total {
-    top: 112px;
-  }
-  body:has(.shelf) .hero h1 {
-    font-size: min(9vw, 46px);
-  }
-  .controls {
-    grid-template-columns: minmax(0, 1fr) 112px;
-    gap: 10px;
-  }
-  .controls select {
-    padding: 0 8px;
-    gap: 4px;
-  }
-  .shelf .info {
-    padding: 12px 14px;
-  }
-  .shelf .info h2 {
-    font-size: 16px;
-  }
-  .pagination .btn {
-    --inset: 10px;
-  }
-  .listing {
-    padding: 24px 0;
-  }
+  body:has(.shelf) .hero .wrap { padding: 112px 0 32px }
+  body:has(.shelf) .total { top: 112px }
+  body:has(.shelf) .hero h1 { font-size: min(9vw, 46px) }
+  .controls { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px }
+  .controls select { padding: 0 8px; gap: 4px }
+  .shelf .info { padding: 12px 14px }
+  .shelf .info h2 { font-size: 16px }
+  .pagination .btn { --inset: 10px; }
+  .listing { padding: 24px 0 }
 }
 @media (max-width: 480px) {
-  .tags .btn {
-    --inset: 8px;
-  }
-  .controls {
-    grid-template-columns: 1fr;
-  }
-  .controls label:has(select) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .controls select {
-    width: 120px;
-    height: var(--touch);
-    margin: 0;
-  }
+  .tags .btn { --inset: 8px; }
+  .controls { grid-template-columns: 1fr }
+  .controls label:has(select) { display: flex; align-items: center; justify-content: space-between }
+  .controls select { width: 120px; height: var(--touch); margin: 0 }
 }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
+@keyframes rise { from { opacity: 0; transform: translateY(16px) } }
 @keyframes draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
 }
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.shelf) {
-    .hero h1, .hero p {
-      animation: rise 0.55s ease-out backwards;
-    }
-    .hero p {
-      animation-delay: 0.1s;
-    }
-    .hero i::after {
-      animation: draw 0.68s 0.35s ease-out backwards;
-    }
-    .read-action {
-      transition:
-        background 0.25s,
-        transform 0.3s,
-        border-color 0.25s;
-    }
-  }
-}
+@media (prefers-reduced-motion: no-preference) { body:has(.shelf) {
+  .hero h1, .hero p { animation: rise 0.55s ease-out backwards; }
+  .hero p { animation-delay: 0.1s; }
+  .hero i::after { animation: draw 0.68s 0.35s ease-out backwards; }
+  .read-action { transition: background 0.25s, transform 0.3s, border-color 0.25s; }
+} }
