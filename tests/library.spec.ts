@@ -237,7 +237,8 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
   await expect(page.locator('.scene .landscape')).toBeVisible()
-  await expect(page.locator('.logo img')).toHaveAttribute('src', /cat\.png$/)
+  await expect(page.locator('.logo img')).toHaveAttribute('src', /\/cat-small\.webp$/)
+  await expect(page.locator('.logo img')).toHaveJSProperty('naturalWidth', 112)
   await expect(page.locator('.hero a')).toHaveText(['校园地图', '报到路线', '学习资料'])
   await expect(page.locator('.scene')).toHaveCount(3)
   await page.getByRole('button', { name: '切换粒子形态' }).click()
