@@ -71,20 +71,13 @@ function invalidate(field: HTMLInputElement) {
   versions.set(field, version)
   return version
 }
-async function search(field: HTMLInputElement) {
+async function search(field: HTMLInputElement, direct = new Set<string | null>()) {
   if (field === query) setFiltering(true)
   const version = invalidate(field)
   const stale = () => versions.get(field) !== version
   const original = field.value, q = original.trim().toLowerCase()
   const hits: Hit[] = []
   let failed = false
-  const candidates = field === input && q ? [...links, ...campusLinks] : links
-  const directLinks = candidates.filter((a) => matches(a.textContent || '', q))
-  if (field === input) {
-    results.replaceChildren(...directLinks)
-    results.scrollTop = 0
-  }
-  const direct = new Set(directLinks.map((a) => a.getAttribute('href')))
   function relevant(h: Hit) {
     if (!h.chapter) return !direct.has(base + h.path)
     return (
@@ -201,7 +194,7 @@ async function search(field: HTMLInputElement) {
     message.className = 'empty'
     const cat = new Image(56, 56)
     cat.alt = ''
-    cat.src = base + 'cat.png'
+    cat.src = base + 'cat-small.webp'
     message.append(cat, '没有匹配的资源。试试更短的关键词。')
     results.append(message)
   }
@@ -217,12 +210,21 @@ function bind(field: HTMLInputElement) {
   field.oninput = () => {
     invalidate(field)
     if (field === query) setFiltering(true)
-    if (field === input) {
-      results.setAttribute('aria-busy', 'true')
-      results.replaceChildren()
-    }
     clearTimeout(timer)
-    timer = window.setTimeout(() => search(field), 120)
+    if (field === input) {
+      // Local links are ready now. Only debounce the full-text index.
+      const q = field.value.trim().toLowerCase()
+      const direct = q ? [...links, ...campusLinks].filter(a => matches(a.textContent || '', q)) : links
+      results.setAttribute('aria-busy', String(!!q))
+      results.replaceChildren(...direct)
+      results.scrollTop = 0
+      if (!q) return
+      timer = window.setTimeout(() => search(field, new Set(direct.map(a => a.getAttribute('href')))), 120)
+    } else if (field.value.trim()) {
+      timer = window.setTimeout(() => search(field), 120)
+    } else {
+      search(field)
+    }
   }
 }
 bind(input)

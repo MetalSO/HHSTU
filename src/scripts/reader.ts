@@ -130,9 +130,20 @@ mode.onclick = () => {
   history.replaceState(null, '', '#' + ids[current])
   read()
 }
+// Continuous chapters are laid out in document order.
+function chapterAt(top: number) {
+  let low = 0, high = pages.length
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2)
+    if (pages[mid].getBoundingClientRect().top <= top) low = mid + 1
+    else high = mid
+  }
+  return Math.max(0, low - 1)
+}
+const progressBar = el('.progress')
 function progress() {
   const height = document.documentElement.scrollHeight - innerHeight
-  el('.progress').style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
+  progressBar.style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
   if (!book) {
     const top = mobile.matches ? 225 : 165
     const bottom = height > 0 && scrollY >= height - 1
@@ -140,7 +151,7 @@ function progress() {
     if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return
     requested = -1
     let i = 0
-    if (scrollY > 0) i = bottom ? pages.length - 1 : Math.max(0, pages.findLastIndex(p => p.getBoundingClientRect().top <= top))
+    if (scrollY > 0) i = bottom ? pages.length - 1 : chapterAt(top)
     if (i !== current) select(i)
   }
 }

@@ -2,6 +2,21 @@ import { test, expect } from '@playwright/test'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('local campus links update in the input event before full-text search', async ({ page }) => {
+  await page.goto('./')
+  await page.keyboard.press('k')
+  const field = page.locator('dialog input')
+  await field.evaluate((input) => {
+    input.addEventListener('input', () => {
+      input.setAttribute('data-first-match', document.querySelector('dialog a')?.textContent ?? '')
+    })
+  })
+  await field.fill('顺丰')
+  await expect(field).toHaveAttribute('data-first-match', /新 19 号宿舍楼东侧/)
+  await field.fill('no-results')
+  await expect(field).toHaveAttribute('data-first-match', '')
+})
+
 test('campus search works without the full-text index', async ({ page }) => {
   await page.route('**/pagefind/**', (route) => route.abort())
   await page.goto('./')
